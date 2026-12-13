@@ -1,0 +1,1 @@
+ALTER TABLE "workout_sessions" ADD COLUMN "steps_inside" integer;

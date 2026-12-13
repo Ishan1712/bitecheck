@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* bitecheck — steel and ink. Cool neutrals with a green bias, petrol accent,
+   semantic trio for the measured / estimated / guess confidence flags. */
+:root {
+  --ground:#F6F8F7; --surface:#FFFFFF; --surface-2:#EFF3F2;
+  --ink:#141D1C; --ink-2:#576462; --ink-3:#859391;
+  --rule:#DCE3E1; --rule-strong:#C3CECB;
+  --accent:#0F6E66; --accent-ink:#0B534D; --accent-soft:#E2EFEC;
+  --ok:#2C7A4B; --ok-soft:#E3F1E8;
+  --warn:#9C5B08; --warn-soft:#F7ECDC;
+  --risk:#A33030; --risk-soft:#F7E5E5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground:#0F1514; --surface:#161E1D; --surface-2:#1C2625;
+    --ink:#E7EDEB; --ink-2:#9AA8A5; --ink-3:#71807D;
+    --rule:#283433; --rule-strong:#3A4947;
+    --accent:#4FBFB0; --accent-ink:#7FD6C9; --accent-soft:#16302D;
+    --ok:#6CBE8A; --ok-soft:#15291D;
+    --warn:#D39A4E; --warn-soft:#2C2214;
+    --risk:#DE8585; --risk-soft:#2E1A1A;
+  }
+}
+
+@theme inline {
+  --color-ground:var(--ground); --color-surface:var(--surface); --color-surface-2:var(--surface-2);
+  --color-ink:var(--ink); --color-ink-2:var(--ink-2); --color-ink-3:var(--ink-3);
+  --color-rule:var(--rule); --color-rule-strong:var(--rule-strong);
+  --color-accent:var(--accent); --color-accent-ink:var(--accent-ink); --color-accent-soft:var(--accent-soft);
+  --color-ok:var(--ok); --color-ok-soft:var(--ok-soft);
+  --color-warn:var(--warn); --color-warn-soft:var(--warn-soft);
+  --color-risk:var(--risk); --color-risk-soft:var(--risk-soft);
+  --font-sans:var(--font-sans-src),var(--font-deva-src),ui-sans-serif,system-ui,sans-serif;
+  --font-display:var(--font-display-src),Georgia,serif;
+  --font-mono:var(--font-mono-src),ui-monospace,Menlo,monospace;
+}
+
+body { background:var(--ground); color:var(--ink); font-family:var(--font-sans); }
+.tnum { font-variant-numeric: tabular-nums; }
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+input[type=number] { -moz-appearance:textfield; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+@media (prefers-reduced-motion: reduce) { *{animation:none!important;transition:none!important} }

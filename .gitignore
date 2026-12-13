@@ -1,0 +1,65 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# old SQLite database and pre-Postgres files, kept locally only
+*.db
+*.db-shm
+*.db-wal
+/deploy/
+/drizzle/
+
+# 101 MB of exercise form images — regenerate with:
+#   npx tsx scripts/import-exercises.ts --images
+public/exercises/
+.tmp-exdb/
+
+# next build output is kept separate from dev output (see next.config.ts)
+/.next-dev/
+/.next-prod/
+
+# local db snapshots taken before schema pushes
+/backups/
+
+# local Postgres (PGlite) used when DATABASE_URL is unset
+/.pglite/
+/.pglite-demo/

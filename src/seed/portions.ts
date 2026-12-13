@@ -1,0 +1,57 @@
+/* Standard weights for countable things — the quantity-stepper path.
+ * Every one is overridable at log time: the app shows the resolved grams
+ * and lets you tap to correct them.
+ *
+ * errorBand is what the standard costs when the item sits at the edge of its
+ * plausible size range. Whey scoop is exact; peanut butter is the weakest. */
+
+export type SeedPortion = {
+  id: string; targetType: "ingredient"|"recipe"; targetId: string;
+  label: string; grams: number; isDefault?: boolean; errorBand?: number;
+};
+
+export const PORTIONS: SeedPortion[] = [
+  /* Checked against USDA FoodData Central portion weights (Dec 2026). */
+  { id:"p-egg",        targetType:"ingredient", targetId:"egg",           label:"1 large egg",  grams:50,  isDefault:true, errorBand:11 },
+  { id:"p-egg-medium", targetType:"ingredient", targetId:"egg",           label:"1 medium egg", grams:44,  errorBand:6  },
+  { id:"p-whey",       targetType:"ingredient", targetId:"whey-biozyme",  label:"1 scoop",      grams:33,  isDefault:true, errorBand:0  },
+  { id:"p-pintola",    targetType:"ingredient", targetId:"pintola-pb",    label:"1 tbsp",       grams:16,  isDefault:true, errorBand:36 },
+  { id:"p-maxprotein", targetType:"ingredient", targetId:"maxprotein-pb", label:"1 tbsp",       grams:16,  isDefault:true, errorBand:33 },
+  { id:"p-mp-cookie",  targetType:"ingredient", targetId:"maxprotein-cookie", label:"1 cookie", grams:55,  isDefault:true, errorBand:0  },
+  { id:"p-oats",       targetType:"ingredient", targetId:"oats-pintola",  label:"1 serving",    grams:40,  isDefault:true, errorBand:12 },
+  { id:"p-apple",      targetType:"ingredient", targetId:"apple",         label:"1 medium apple", grams:182, isDefault:true, errorBand:26 },
+  { id:"p-banana",     targetType:"ingredient", targetId:"banana",        label:"1 medium banana", grams:118, isDefault:true, errorBand:18 },
+  { id:"p-banana-small",targetType:"ingredient",targetId:"banana",        label:"1 small banana",  grams:101, errorBand:12 },
+  { id:"p-banana-large",targetType:"ingredient",targetId:"banana",        label:"1 large banana",  grams:136, errorBand:14 },
+  { id:"p-pomegranate",targetType:"ingredient", targetId:"pomegranate",   label:"1 small bowl", grams:150, isDefault:true, errorBand:24 },
+  { id:"p-pomegranate-cup",targetType:"ingredient",targetId:"pomegranate",label:"1 cup arils",  grams:174, errorBand:10 },
+  // Was 200 g. A dragon fruit weighs ~395–450 g whole with 65–72% flesh.
+  { id:"p-dragon",     targetType:"ingredient", targetId:"dragon-fruit",  label:"1 fruit (flesh)", grams:285, isDefault:true, errorBand:50 },
+  { id:"p-dragon-half",targetType:"ingredient", targetId:"dragon-fruit",  label:"½ fruit",      grams:142, errorBand:25 },
+  { id:"p-milk-cup",   targetType:"ingredient", targetId:"toned-milk",    label:"1 glass (200 ml)", grams:206, isDefault:true, errorBand:12 },
+
+  /* household fallbacks — for when you can't weigh. Flagged `guess` at log time. */
+  { id:"p-katori",     targetType:"ingredient", targetId:"__generic",     label:"1 katori",     grams:145, errorBand:40 },
+  { id:"p-vati-rice",  targetType:"ingredient", targetId:"__generic",     label:"1 vati rice",  grams:120, errorBand:35 },
+];
+
+/* Restaurant & outside food — `guess` recipes, deliberately over-estimated
+ * by 15%. At once a week, ±30% on ~800 kcal is ~±34 kcal/day.
+ * Log them anyway: a missing meal corrupts adaptive TDEE far worse than a
+ * wrong one, because the app blames your metabolism instead of the biryani. */
+export type SeedOutside = {
+  id: string; name: string; grams: number;
+  kcal: number; protein: number; carbs: number; fat: number;
+  meals: ("breakfast"|"lunch"|"dinner"|"snack")[];
+};
+
+export const OUTSIDE: SeedOutside[] = [
+  { id:"out-shawarma-salad", name:"King Shawarma — chicken grilled salad", grams:350, kcal:450, protein:38, carbs:22, fat:24, meals:["lunch","dinner"] },
+  { id:"out-biryani-life",   name:"Biryani Life — chicken biryani, regular", grams:500, kcal:850, protein:35, carbs:95, fat:35, meals:["lunch","dinner"] },
+  { id:"out-kfc",            name:"KFC — 2 pc Hot & Crispy",               grams:220, kcal:570, protein:32, carbs:30, fat:36, meals:["lunch","dinner","snack"] },
+  { id:"out-pizza",          name:"Pizza — 3 slices, medium",              grams:270, kcal:750, protein:30, carbs:88, fat:30, meals:["lunch","dinner"] },
+  { id:"out-burger",         name:"Burger",                                grams:200, kcal:500, protein:22, carbs:52, fat:23, meals:["lunch","dinner","snack"] },
+  { id:"out-hotel-veg",      name:"Hotel meal — veg",                      grams:500, kcal:700, protein:20, carbs:90, fat:28, meals:["lunch","dinner"] },
+  { id:"out-hotel-nonveg",   name:"Hotel meal — non-veg",                  grams:500, kcal:850, protein:38, carbs:80, fat:40, meals:["lunch","dinner"] },
+  { id:"out-icecream",       name:"Ice cream",                             grams:100, kcal:210, protein:4,  carbs:24, fat:11, meals:["snack"] },
+];
