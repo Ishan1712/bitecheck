@@ -41,7 +41,7 @@ export function WeightCard({ kg, date }: { kg: number | null; date: string | nul
         {kg != null ? (
           <span className="tnum text-right">
             <span className="font-display text-3xl font-bold">{kg}</span>
-            <span className="ml-1 text-[12px] text-ink-3">kg · {isToday ? "today" : shortDate(date!)}</span>
+            <span className="ml-1 text-[12px] text-ink-3">kg · {date == null ? "from your profile" : isToday ? "today" : shortDate(date)}</span>
           </span>
         ) : (
           <span className="text-[13px] text-warn">not entered yet</span>
