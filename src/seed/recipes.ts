@@ -141,6 +141,31 @@ export const RECIPES: SeedRecipe[] = [
     items:[{ing:"pav",g:140,note:"4 medium pavs, 35 g each"},{ing:"butter",g:12,note:"3 g a pav on the tawa"}],
     notes:"Medium ladi pav toasted on the tawa with butter. More butter? Add it as Butter." },
 
+  /* ── vada pav & misal ──────────────────────────────────────── */
+  { id:"batata-vada", name:"Batata vada, homemade", nameMr:"बटाटा वडा", meals:["breakfast","snack"],
+    method:"deep_fry", logAs:"unit", pieces:8, pieceLabel:"1 vada", cookedG:600,
+    items:[{ing:"potato",g:500,note:"boiled and mashed"},{ing:"besan",g:100,note:"batter"},
+           {ing:"groundnut-oil",g:60,note:"oil absorbed in deep frying, ~7.5 g a vada (tadka included)"},
+           {ing:"ginger-garlic",g:10},{ing:"mustard-cumin",g:3},{ing:"masala-mix",g:6,note:"green chilli, haldi, salt"}],
+    notes:"8 vadas of ~75 g. Frying oil is the uncertain part: soggier vadas soak up more." },
+
+  { id:"vada-pav", name:"Vada pav, homemade", nameMr:"वडा पाव", meals:["breakfast","snack"],
+    method:"deep_fry", logAs:"unit", pieces:8, pieceLabel:"1 vada pav", cookedG:920,
+    items:[{ing:"potato",g:500,note:"boiled and mashed"},{ing:"besan",g:100,note:"batter"},
+           {ing:"groundnut-oil",g:60,note:"oil absorbed in deep frying"},
+           {ing:"ginger-garlic",g:10},{ing:"mustard-cumin",g:3},{ing:"masala-mix",g:6},
+           {ing:"pav",g:280,note:"8 medium pavs, 35 g each"},
+           {ing:"lasun-chutney",g:40,note:"5 g a pav; green chutney adds almost nothing"}],
+    notes:"One vada pav = 1 vada (~75 g) + 1 medium pav + dry garlic chutney. An extra vada: log Batata vada." },
+
+  { id:"misal", name:"Misal, homemade (with farsan)", nameMr:"मिसळ", meals:["breakfast","lunch","snack"],
+    method:"pressure_cook", cookedG:1200,
+    items:[{ing:"matki-sprouted",g:300},{ing:"potato",g:100},{ing:"onion",g:120},{ing:"tomato",g:100},
+           {ing:"coconut-fresh",g:30},{ing:"groundnut-oil",g:30,note:"usal 10 g + kat/tarri 20 g"},
+           {ing:"ginger-garlic",g:10},{ing:"masala-mix",g:20,note:"kanda-lasun masala, salt"},
+           {ing:"shev",g:100,note:"farsan on top, ~25 g a bowl"}],
+    notes:"Usal + kat + farsan, 4 bowls. Weigh the bowl as served; add pavs separately (Pav or Pav, butter-toasted). Extra kat is mostly water and oil." },
+
   /* ── dals — seeded across variants, chosen at log time ──────── */
   ...DALS.map(([ing,label]): SeedRecipe => ({
     id:`dal-${ing}`, name:`${label} dal`, meals:["lunch","dinner"], method:"pressure_cook",
