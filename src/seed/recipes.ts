@@ -127,6 +127,20 @@ export const RECIPES: SeedRecipe[] = [
            {ing:"ginger-garlic",g:5},{ing:"masala-mix",g:8,note:"goda masala, haldi, tikhat"}],
     notes:"With vegetables and a full masala base. Nearly twice the oil of the plain version, plus potato — worth picking the right one at log time rather than treating khichdi as one dish." },
 
+  /* ── pav bhaji — bhaji by weight, pav by count ──────────────── */
+  { id:"pav-bhaji", name:"Pav bhaji, homemade (bhaji only)", nameMr:"पावभाजी", meals:["lunch","dinner","snack"],
+    method:"pan_fry", yieldFactor:0.90,
+    items:[{ing:"potato",g:400},{ing:"cauliflower",g:150},{ing:"green-peas",g:100},{ing:"capsicum",g:100},
+           {ing:"onion",g:150},{ing:"tomato",g:300},
+           {ing:"butter",g:40,note:"cooked into the bhaji"},{ing:"groundnut-oil",g:10},
+           {ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15,note:"pav bhaji masala, chilli, salt"}],
+    notes:"Bhaji only: weigh your bowl. Add the pavs separately: \"Pav\" (plain, by count) or \"Pav, butter-toasted\". Extra butter on top goes in as Butter." },
+
+  { id:"pav-butter", name:"Pav, butter-toasted", nameMr:"बटर पाव", meals:["lunch","dinner","snack"],
+    method:"tawa", logAs:"unit", pieces:4, pieceLabel:"1 medium pav", yieldFactor:0.98,
+    items:[{ing:"pav",g:140,note:"4 medium pavs, 35 g each"},{ing:"butter",g:12,note:"3 g a pav on the tawa"}],
+    notes:"Medium ladi pav toasted on the tawa with butter. More butter? Add it as Butter." },
+
   /* ── dals — seeded across variants, chosen at log time ──────── */
   ...DALS.map(([ing,label]): SeedRecipe => ({
     id:`dal-${ing}`, name:`${label} dal`, meals:["lunch","dinner"], method:"pressure_cook",

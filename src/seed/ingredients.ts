@@ -27,6 +27,7 @@ export const INGREDIENTS: SeedIngredient[] = [
   { id:"idli-batter",   name:"Idli batter, fermented", group:"staple", source:"derived", kcal:114, protein:3.8, carbs:23.3, fat:0.3, fiber:1.7, sugar:0.2, satFat:0.1, sodium:2, potassium:121, calcium:6, iron:0.5, notes:"Rice + urad 3:1, more hydrated than dosa batter (IFCT A015 + B003) × 0.33" },
   { id:"shev",          name:"Shev, fried besan", group:"staple", source:"label", kcal:601, protein:13, carbs:36, fat:45, fiber:9, sugar:3, satFat:12, sodium:400, potassium:526, calcium:25, iron:3.3, notes:"Haldiram's long sev label; K, Ca, Fe estimated from its ~55% besan (IFCT)" },
   { id:"oats-pintola",  name:"Pintola rolled oats", group:"staple", source:"label", kcal:382, protein:13.9, carbs:72, fat:5.3, fiber:11.6, sugar:0, satFat:0.7, sodium:6, potassium:362, calcium:52, iron:4.2, notes:"label: Pintola Jumbo Rolled Oats 1 kg (EAN 8906136651456) + USDA FDC 173904 for minerals" },
+  { id:"pav",           name:"Pav, ladi pav", nameMr:"पाव", group:"staple", source:"label", kcal:288, protein:7.6, carbs:54, fat:3.7, fiber:2.2, sugar:4, satFat:1.5, sodium:480, potassium:120, calcium:60, iron:1.5, notes:"label: Britannia Pav 400 g / 12 pcs (56.2 g carbs incl. fibre → 54 net). Fibre, sugar, sat. fat, sodium, K, Ca, Fe not on the label — estimated from USDA white dinner rolls." },
   { id:"sugar",         name:"Sugar", group:"staple", source:"usda", kcal:387, protein:0, carbs:100, fat:0, fiber:0, sugar:99.8, satFat:0, sodium:1, potassium:2, calcium:1, iron:0.1, notes:"USDA FDC 169655 Sugars, granulated" },
 
   /* ── dals & pulses — all seeded, chosen at log time ───────────── */
@@ -53,6 +54,9 @@ export const INGREDIENTS: SeedIngredient[] = [
   { id:"cucumber",      name:"Cucumber", nameMr:"काकडी", group:"vegetable", source:"ifct", kcal:20, protein:0.7, carbs:3.5, fat:0.2, fiber:2.1, sugar:0.3, satFat:0.1, sodium:6, potassium:183, calcium:16, iron:0.5, notes:"IFCT 2017 D043 Cucumber, green, elongate" },
   { id:"bhopla",        name:"Bhopla, pumpkin", nameMr:"भोपळा", group:"vegetable", source:"ifct", kcal:23, protein:0.8, carbs:4, fat:0.2, fiber:2.6, sugar:3, satFat:0, sodium:9, potassium:253, calcium:23, iron:0.4, notes:"IFCT 2017 D066 Pumpkin, orange, round (Mar. lal bhopla)" },
   { id:"methi-leaves",  name:"Methi leaves, fresh", nameMr:"मेथी", group:"vegetable", source:"ifct", kcal:34, protein:3.7, carbs:2.2, fat:0.8, fiber:4.9, sugar:0.9, satFat:0.2, sodium:47, potassium:226, calcium:274, iron:5.7, notes:"IFCT 2017 C020 Fenugreek leaves" },
+  { id:"cauliflower",   name:"Cauliflower", nameMr:"फ्लॉवर", group:"vegetable", source:"usda", kcal:25, protein:1.9, carbs:3, fat:0.3, fiber:2, sugar:1.9, satFat:0.1, sodium:30, potassium:299, calcium:22, iron:0.4, notes:"USDA FDC 169986 Cauliflower, raw" },
+  { id:"green-peas",    name:"Green peas, fresh", nameMr:"मटार", group:"vegetable", source:"usda", kcal:81, protein:5.4, carbs:9.4, fat:0.4, fiber:5.1, sugar:5.7, satFat:0.1, sodium:5, potassium:244, calcium:25, iron:1.5, notes:"USDA FDC 170419 Peas, green, raw" },
+  { id:"capsicum",      name:"Capsicum, green", nameMr:"ढोबळी मिरची", group:"vegetable", source:"usda", kcal:20, protein:0.9, carbs:2.9, fat:0.2, fiber:1.7, sugar:2.4, satFat:0.1, sodium:3, potassium:175, calcium:10, iron:0.3, notes:"USDA FDC 170427 Peppers, sweet, green, raw" },
   { id:"coconut-fresh", name:"Coconut, fresh", nameMr:"ओले खोबरे", group:"vegetable", source:"ifct", kcal:409, protein:3.8, carbs:6.3, fat:41.4, fiber:10.4, sugar:6.2, satFat:28.1, sodium:8, potassium:246, calcium:8, iron:1.3, notes:"IFCT 2017 H007 Coconut, kernel, fresh" },
 
   /* ── meat, egg & protein ─────────────────────────────────────── */
@@ -80,6 +84,7 @@ export const INGREDIENTS: SeedIngredient[] = [
   /* ── dairy & fats ────────────────────────────────────────────── */
   { id:"toned-milk",    name:"Toned milk", group:"dairy", source:"label", kcal:56.3, protein:2.9, carbs:4.6, fat:2.9, fiber:0, sugar:4.6, satFat:1.9, sodium:39, potassium:140, calcium:107, iron:0, isLiquid:true, density:1.03,
     notes:"Amul Taaza label; K from USDA FDC 171267. Label states 58 kcal per 100 ML. This table is per 100 G, so ALL the label figures are divided by the 1.03 density. Skipping that step over-counts every cup of coffee by ~2 kcal — trivial once, ~1,400 kcal across six months." },
+  { id:"butter",        name:"Butter, salted", nameMr:"लोणी", group:"dairy", source:"label", kcal:722, protein:0.5, carbs:0, fat:80, fiber:0, sugar:0, satFat:51, sodium:836, potassium:24, calcium:24, iron:0, notes:"label: Amul Pasteurised Butter (amul.com) + USDA FDC 173410 for K, Ca" },
   { id:"groundnut-oil", name:"Groundnut oil", nameMr:"शेंगदाणा तेल", group:"fat", source:"usda", kcal:884, protein:0, carbs:0, fat:100, fiber:0, sugar:0, satFat:18.9, sodium:0, potassium:0, calcium:0, iron:0, isLiquid:true, density:0.916, notes:"USDA FDC 171410 Oil, peanut, salad or cooking; satFat from IFCT 2017 (groundnut oil fatty-acid table)" },
 
   /* ── fruit ───────────────────────────────────────────────────── */

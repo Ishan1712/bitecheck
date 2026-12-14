@@ -28,6 +28,9 @@ export const PORTIONS: SeedPortion[] = [
   // Was 200 g. A dragon fruit weighs ~395–450 g whole with 65–72% flesh.
   { id:"p-dragon",     targetType:"ingredient", targetId:"dragon-fruit",  label:"1 fruit (flesh)", grams:285, isDefault:true, errorBand:50 },
   { id:"p-dragon-half",targetType:"ingredient", targetId:"dragon-fruit",  label:"½ fruit",      grams:142, errorBand:25 },
+  { id:"p-pav",        targetType:"ingredient", targetId:"pav",           label:"1 medium pav", grams:35,  isDefault:true, errorBand:12 },
+  { id:"p-pav-large",  targetType:"ingredient", targetId:"pav",           label:"1 large pav",  grams:50,  errorBand:14 },
+  { id:"p-butter",     targetType:"ingredient", targetId:"butter",        label:"1 tsp",        grams:5,   isDefault:true, errorBand:14 },
   { id:"p-milk-cup",   targetType:"ingredient", targetId:"toned-milk",    label:"1 glass (200 ml)", grams:206, isDefault:true, errorBand:12 },
 
   /* household fallbacks — for when you can't weigh. Flagged `guess` at log time. */
