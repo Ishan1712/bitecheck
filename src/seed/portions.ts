@@ -31,6 +31,9 @@ export const PORTIONS: SeedPortion[] = [
   { id:"p-pav",        targetType:"ingredient", targetId:"pav",           label:"1 medium pav", grams:35,  isDefault:true, errorBand:12 },
   { id:"p-pav-large",  targetType:"ingredient", targetId:"pav",           label:"1 large pav",  grams:50,  errorBand:14 },
   { id:"p-butter",     targetType:"ingredient", targetId:"butter",        label:"1 tsp",        grams:5,   isDefault:true, errorBand:14 },
+  { id:"p-ghee",       targetType:"ingredient", targetId:"ghee",          label:"1 tsp",        grams:5,   isDefault:true, errorBand:14 },
+  { id:"p-curd",       targetType:"ingredient", targetId:"curd",          label:"1 katori",     grams:100, isDefault:true, errorBand:18 },
+  { id:"p-bread",      targetType:"ingredient", targetId:"white-bread",   label:"1 slice",      grams:25,  isDefault:true, errorBand:13 },
   { id:"p-milk-cup",   targetType:"ingredient", targetId:"toned-milk",    label:"1 glass (200 ml)", grams:206, isDefault:true, errorBand:12 },
 
   /* household fallbacks — for when you can't weigh. Flagged `guess` at log time. */

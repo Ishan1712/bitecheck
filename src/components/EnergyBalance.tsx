@@ -19,7 +19,7 @@ export function EnergyBalance({ b, week }: {
   const parts = [
     { k: "Your body at rest", why: "heart, brain, breathing — all 24 hours", v: b.bmr, col: "var(--accent)" },
     { k: "Steps", why: b.countedSteps > 0 ? `${fmt(b.countedSteps)} steps${b.treadmillSteps > 0 ? " (session steps taken out)" : ""}` : "none entered yet", v: b.neat, col: "var(--ok)" },
-    { k: "Exercise", why: b.exercise > 0 ? "your sessions today" : "no session logged", v: b.exercise, col: "var(--warn)" },
+    { k: "Exercise", why: b.exercise > 0 ? (isToday ? "your sessions today" : "your sessions that day") : "no session logged", v: b.exercise, col: "var(--warn)" },
     { k: "Digesting food", why: "10% of what you ate", v: b.tef, col: "var(--ink-3)" },
   ];
 
@@ -28,7 +28,7 @@ export function EnergyBalance({ b, week }: {
     verdict = <>You&rsquo;ve eaten <strong>{fmt(-gap)} kcal more</strong> than you burned{isToday ? " today" : ""} — a surplus.</>;
   } else if (isToday && left >= 10) {
     verdict = <>Eat the <strong>{fmt(left)} kcal</strong> left in your target and today ends at
-      about a <strong>{fmt(endsAt)} kcal {endsAt >= 0 ? "deficit" : "surplus"}</strong> — your plan aims for {fmt(b.plannedDeficit)}.
+      about a <strong>{fmt(Math.abs(endsAt))} kcal {endsAt >= 0 ? "deficit" : "surplus"}</strong> — your plan aims for {fmt(b.plannedDeficit)}.
       {b.exercise === 0 && b.neat === 0 ? " (Steps and exercise you add later raise it.)" : ""}</>;
   } else if (isToday && left < 0 && gap >= 0) {
     verdict = <>You&rsquo;re {fmt(-left)} kcal past your target, but still {fmt(gap)} under what you burned
