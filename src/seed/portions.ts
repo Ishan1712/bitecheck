@@ -19,6 +19,8 @@ export const PORTIONS: SeedPortion[] = [
   { id:"p-maxprotein", targetType:"ingredient", targetId:"maxprotein-pb", label:"1 tbsp",       grams:16,  isDefault:true, errorBand:33 },
   { id:"p-mp-cookie",  targetType:"ingredient", targetId:"maxprotein-cookie", label:"1 cookie", grams:55,  isDefault:true, errorBand:0  },
   { id:"p-oats",       targetType:"ingredient", targetId:"oats-pintola",  label:"1 serving",    grams:40,  isDefault:true, errorBand:12 },
+  { id:"p-oats-hp",    targetType:"ingredient", targetId:"oats-pintola-hp-choc", label:"1 serving (50 g)", grams:50, isDefault:true, errorBand:10 },
+  { id:"p-oats-hp-half",targetType:"ingredient",targetId:"oats-pintola-hp-choc", label:"½ serving (25 g)", grams:25, errorBand:5 },
   { id:"p-apple",      targetType:"ingredient", targetId:"apple",         label:"1 medium apple", grams:182, isDefault:true, errorBand:26 },
   { id:"p-banana",     targetType:"ingredient", targetId:"banana",        label:"1 medium banana", grams:118, isDefault:true, errorBand:18 },
   { id:"p-banana-small",targetType:"ingredient",targetId:"banana",        label:"1 small banana",  grams:101, errorBand:12 },

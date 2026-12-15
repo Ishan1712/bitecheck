@@ -355,6 +355,31 @@ export const RECIPES: SeedRecipe[] = [
     logAs:"unit", pieces:1, pieceLabel:"1 glass", cookedG:270, confidence:"estimated",
     items:[{ing:"curd",g:200},{ing:"sugar",g:20}] },
 
+  /* ── oats with milk ───────────────────────────────────────── */
+  { id:"oats-hp-milk", name:"Pintola High Protein Oats with milk", meals:["breakfast","snack"], method:"boil",
+    logAs:"unit", pieces:1, pieceLabel:"1 bowl (50 g oats + 200 ml milk)", cookedG:240,
+    items:[{ing:"oats-pintola-hp-choc",g:50,note:"1 serving"},{ing:"toned-milk",g:206,note:"200 ml"}],
+    notes:"Already sweet — no sugar added. ~19 g protein a bowl (13 from the oats, 6 from the milk). Different amount? Log the oats and the milk (Toned milk) separately instead." },
+  { id:"oats-milk", name:"Rolled oats with milk", meals:["breakfast","snack"], method:"boil",
+    logAs:"unit", pieces:1, pieceLabel:"1 bowl (40 g oats + 200 ml milk)", cookedG:230,
+    items:[{ing:"oats-pintola",g:40,note:"1 serving"},{ing:"toned-milk",g:206,note:"200 ml"}],
+    notes:"Plain Pintola rolled oats, no sugar. Sugar or honey on top: log it separately." },
+
+  /* ── fried rice — with or without chicken ─────────────────── */
+  { id:"chicken-fried-rice", name:"Chicken fried rice, homemade", meals:["lunch","dinner"], method:"pan_fry", cookedG:1050,
+    items:[{ing:"basmati-raw",g:200,note:"cooked and cooled first"},{ing:"chicken-curry-cut",g:250,note:"boneless"},
+           {ing:"egg",g:100,note:"2 eggs"},{ing:"onion",g:80},{ing:"capsicum",g:80},{ing:"cabbage",g:80},
+           {ing:"groundnut-oil",g:25},{ing:"soy-sauce",g:20},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:2,note:"pepper, salt"}],
+    notes:"Weigh your plate. More chicken on top? Add it as Stir-fried chicken." },
+  { id:"egg-fried-rice", name:"Egg fried rice, homemade (no chicken)", meals:["lunch","dinner"], method:"pan_fry", cookedG:860,
+    items:[{ing:"basmati-raw",g:200,note:"cooked and cooled first"},{ing:"egg",g:100,note:"2 eggs"},
+           {ing:"onion",g:80},{ing:"capsicum",g:80},{ing:"cabbage",g:80},
+           {ing:"groundnut-oil",g:25},{ing:"soy-sauce",g:20},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:2}],
+    notes:"The base without chicken. Add chicken separately as Stir-fried chicken, weighed cooked." },
+  { id:"chicken-stir-fry", name:"Stir-fried chicken (to add to rice)", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.78,
+    items:[{ing:"chicken-curry-cut",g:500,note:"boneless"},{ing:"groundnut-oil",g:10},{ing:"soy-sauce",g:15},{ing:"ginger-garlic",g:10}],
+    notes:"Weigh it cooked. Cooked chicken is denser than raw: 100 g cooked ≈ 128 g raw." },
+
   /* ── dals — seeded across variants, chosen at log time ──────── */
   ...DALS.map(([ing,label]): SeedRecipe => ({
     id:`dal-${ing}`, name:`${label} dal`, meals:["lunch","dinner"], method:"pressure_cook",
