@@ -39,7 +39,7 @@ export default async function TodayPage({
     db.select({ waterMl: bodyLog.waterMl }).from(bodyLog).where(eq(bodyLog.date, date)),
     balanceFor(date),
     trainingDaysThisWeek(date),
-    searchFoods("", undefined, 500),
+    searchFoods("", undefined, 1000),
   ]);
   const totals = sumEntries(rows);
   const water = body[0]?.waterMl ?? 0;
