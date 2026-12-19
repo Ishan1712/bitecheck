@@ -1,13 +1,23 @@
 import Link from "next/link";
 import { listRecipes } from "@/lib/queries";
 import { CONF, METHOD, kc, g } from "@/lib/format";
+import { isChain } from "@/lib/picker";
 
 export const dynamic = "force-dynamic";
 
 export default async function RecipesPage() {
   const all = await listRecipes();
-  const cooked  = all.filter(r => r.per100);
-  const outside = all.filter(r => !r.per100);
+  // Outside food carries one synthetic ingredient, so it has a per-100 g
+  // profile too — tell it apart by id, not by that.
+  const outside = all.filter(r => r.id.startsWith("out-"));
+  const chainRows = all.filter(r => isChain(r.id));
+  const cooked  = all.filter(r => !r.id.startsWith("out-") && !isChain(r.id));
+  const byChain = new Map<string, typeof chainRows>();
+  for (const r of chainRows) {
+    const c = r.name.split(" · ")[0];
+    byChain.set(c, [...(byChain.get(c) ?? []), r]);
+  }
+  const chains = [...byChain.entries()];
   const est = cooked.filter(r => r.confidence === "estimated").length;
 
   return (
@@ -34,17 +44,28 @@ export default async function RecipesPage() {
 
       <Section title="Cooked & homemade" count={cooked.length} rows={cooked} />
       <Section title="Restaurant & outside" count={outside.length} rows={outside} />
+      {chains.map(([chain, rows]) => (
+        <details key={chain} className="group">
+          <summary className="flex cursor-pointer list-none items-baseline gap-2 border-b-2 border-ink pb-1.5 font-display text-lg font-semibold">
+            {chain} <span className="font-mono text-[11px] font-normal text-ink-3">{rows.length} items · their published figures</span>
+            <span className="ml-auto text-ink-3 transition-transform group-open:rotate-90">›</span>
+          </summary>
+          <div className="mt-2"><Section title="" count={rows.length} rows={rows} bare /></div>
+        </details>
+      ))}
     </div>
   );
 }
 
-function Section({ title, count, rows }: { title: string; count: number; rows: Awaited<ReturnType<typeof listRecipes>> }) {
+function Section({ title, count, rows, bare }: { title: string; count: number; rows: Awaited<ReturnType<typeof listRecipes>>; bare?: boolean }) {
   if (!rows.length) return null;
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="flex items-baseline gap-2 border-b-2 border-ink pb-1.5 font-display text-lg font-semibold">
-        {title} <span className="font-mono text-[11px] font-normal text-ink-3">{count}</span>
-      </h2>
+      {!bare && (
+        <h2 className="flex items-baseline gap-2 border-b-2 border-ink pb-1.5 font-display text-lg font-semibold">
+          {title} <span className="font-mono text-[11px] font-normal text-ink-3">{count}</span>
+        </h2>
+      )}
       <ul className="flex flex-col gap-1.5">
         {rows.map(r => {
           const c = CONF[r.confidence];

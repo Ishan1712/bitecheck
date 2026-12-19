@@ -1,5 +1,6 @@
 import { listIngredients } from "@/lib/queries";
 import { kc } from "@/lib/format";
+import { isOutsideIngredient } from "@/lib/picker";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,9 @@ const SRC: Record<string,string> = {
 };
 
 export default async function IngredientsPage() {
-  const rows = await listIngredients();
+  // Restaurant and chain items carry a synthetic ingredient each; they are
+  // dishes, listed under Recipes, not ingredients.
+  const rows = (await listIngredients()).filter(r => !isOutsideIngredient(r.id));
   const byGroup = Object.keys(GROUPS).map(k => [k, rows.filter(r => r.group === k)] as const)
                         .filter(([,v]) => v.length);
   return (

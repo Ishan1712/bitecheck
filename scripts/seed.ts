@@ -14,6 +14,7 @@ import { count } from "drizzle-orm";
 import { INGREDIENTS } from "../src/seed/ingredients";
 import { RECIPES } from "../src/seed/recipes";
 import { PORTIONS, OUTSIDE } from "../src/seed/portions";
+import { loadChains } from "../src/seed/chains";
 import { recipePer100, round, macrosOf, NUTRIENTS, type Macros } from "../src/lib/nutrition";
 
 async function main() {
@@ -114,6 +115,34 @@ To replace everything:                          npm run db:seed -- --force`);
     });
   }
 
+  /* ── chain restaurants — the chains' own published figures ──────
+     Same shape as outside food: one synthetic ingredient + one item. */
+  const CHAINS = loadChains();
+  for (const c of CHAINS) {
+    const ingId = `${c.id}-ing`;
+    const per100 = Object.fromEntries(NUTRIENTS.map(k => [k, +(c.totals[k] * 100 / c.grams).toFixed(2)]));
+    ingRows.push({
+      id:ingId, name:c.label, nameMr:null, group:"packaged", source:"label",
+      ...per100, isLiquid:false, density:1, notes:c.notes,
+    } as typeof ingredients.$inferInsert);
+    recRows.push({
+      id:c.id, name:c.label, nameMr:null, mealTypes:JSON.stringify(c.meals),
+      cookedWeightG:c.grams, cookedWeighed:false, yieldFactor:null, servesPieces:c.slices ?? 1,
+      cookingMethod:"pan_fry", confidence:"measured", logAs:"unit", notes:c.notes, updatedAt:now,
+    });
+    itemRows.push({ id:`${c.id}-0`, recipeId:c.id, ingredientId:ingId, rawG:c.grams, scalesWithBatch:true, note:null });
+    const band = Math.round(c.totals.kcal * 0.10);
+    if (c.slices) {
+      porRows.push({ id:`p-${c.id}`, targetType:"recipe", targetId:c.id, label:"1 slice",
+        grams:+(c.grams / c.slices).toFixed(1), isDefault:true, errorBand:Math.round(band / c.slices) });
+      porRows.push({ id:`p-${c.id}-whole`, targetType:"recipe", targetId:c.id, label:`Whole pizza (${c.slices} slices)`,
+        grams:c.grams, isDefault:false, errorBand:band });
+    } else {
+      porRows.push({ id:`p-${c.id}`, targetType:"recipe", targetId:c.id, label:"1 serving",
+        grams:c.grams, isDefault:true, errorBand:band });
+    }
+  }
+
   /* ── portions ────────────────────────────────────────────────── */
   const generic = PORTIONS.filter(p => p.targetId !== "__generic");
   for (const p of generic) porRows.push({ ...p, isDefault:p.isDefault ?? false, errorBand:p.errorBand ?? 0 });
@@ -179,7 +208,7 @@ To replace everything:                          npm run db:seed -- --force`);
   });
 
   console.log(`  ingredients   ${INGREDIENTS.length} + ${OUTSIDE.length} outside`);
-  console.log(`  recipes       ${RECIPES.length} + ${OUTSIDE.length} outside`);
+  console.log(`  recipes       ${RECIPES.length} + ${OUTSIDE.length} outside + ${CHAINS.length} chain items`);
   console.log(`  portions      ${generic.length} + ${RECIPES.filter(r=>r.logAs==="unit").length} recipe units + ${OUTSIDE.length} outside`);
   console.log(`  profile       kept if present, else created`);
 

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AmountSheet, type SheetFood } from "./AmountSheet";
 import { Chip } from "./Chip";
@@ -29,6 +29,21 @@ export function Logger({
   const [sheet, setSheet] = useState<{ food: SheetFood; entry?: LoggedEntry } | null>(null);
   const [err, setErr]     = useState<string | null>(null);
   const [busy, start]     = useTransition();
+  // Chain-restaurant items are fetched as you type — hundreds of them would
+  // otherwise be sent with every page. Offline, the search just finds none.
+  const [chains, setChains] = useState<{ q: string; items: PickerFood[] }>({ q: "", items: [] });
+  useEffect(() => {
+    const needle = q.trim();
+    if (!open || needle.length < 2) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/food?search=${encodeURIComponent(needle)}&meal=${meal}`, { signal: ctl.signal })
+        .then(r => (r.ok ? r.json() : []))
+        .then((items: PickerFood[]) => setChains({ q: needle, items }))
+        .catch(() => {});
+    }, 200);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [q, open, meal]);
 
   async function pick(f: { targetType:"ingredient"|"recipe"; targetId:string }, entry?: LoggedEntry) {
     setErr(null);
@@ -50,7 +65,11 @@ export function Logger({
   /* Recents rank first, but they never REPLACE the full list — with three
      entries logged, showing only three foods made every other dish look
      missing. Meal ordering likewise sorts rather than hides. */
-  const groups = groupFoods({ recent: quick, all, meal, query: q });
+  const local = groupFoods({ recent: quick, all, meal, query: q });
+  const shown = new Set(local.flatMap(g => g.items.map(f => `${f.targetType}:${f.targetId}`)));
+  const chainHits = q.trim().length >= 2 && chains.q === q.trim()
+    ? chains.items.filter(f => !shown.has(`${f.targetType}:${f.targetId}`)) : [];
+  const groups = chainHits.length ? [...local, { title: "Restaurants & chains", items: chainHits }] : local;
   const total = countGroups(groups);
 
   return (
@@ -122,6 +141,11 @@ export function Logger({
               {!total && (
                 <li className="px-3 py-6 text-center text-[13px] text-ink-3">
                   Nothing matches &ldquo;{q}&rdquo;.
+                </li>
+              )}
+              {q.trim().length < 2 && (
+                <li className="px-3 pb-2 pt-3 text-center text-[11.5px] text-ink-3">
+                  Eating out? Search McDonald&rsquo;s, Domino&rsquo;s or KFC — or the item&rsquo;s name.
                 </li>
               )}
             </ul>

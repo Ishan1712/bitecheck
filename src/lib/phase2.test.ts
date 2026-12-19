@@ -158,3 +158,28 @@ test("a treadmill console reads higher than bitecheck, by exactly the resting ra
   assert.ok(Math.abs(gross - net - restingKcal(kg, mins)) < 0.01,
     "the gap is the 1 MET BMR already counts — never anything else");
 });
+
+/* ── search matching (chain names, punctuation, word order) ──── */
+import { matchesQuery, isChain, isOutsideIngredient } from "./picker";
+
+test("search ignores apostrophes and case", () => {
+  assert.ok(matchesQuery("Domino's · Farmhouse (Medium)", "dominos"));
+  assert.ok(matchesQuery("McDonald's · McAloo Tikki Burger", "MCDONALDS"));
+  assert.ok(matchesQuery("McDonald's · McAloo Tikki Burger", "mcaloo"));
+});
+
+test("every word must match, in any order", () => {
+  assert.ok(matchesQuery("McDonald's · Chicken Maharaja Mac", "maharaja chicken"));
+  assert.ok(!matchesQuery("McDonald's · Veg Maharaja Mac", "maharaja chicken"));
+});
+
+test("Marathi names still match", () => {
+  assert.ok(matchesQuery("Kanda pohe (poha)", "पोहे", "पोहे"));
+  assert.ok(matchesQuery("Kanda pohe (poha)", "poha"));
+});
+
+test("chain and restaurant ids are told apart from home food", () => {
+  assert.ok(isChain("ch-kfc-zinger"));
+  assert.ok(!isChain("chapati") && !isChain("chicken-sukka"));
+  assert.ok(isOutsideIngredient("out-kfc-ing") && !isOutsideIngredient("oats-pintola"));
+});

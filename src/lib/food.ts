@@ -5,6 +5,7 @@ import { eq, and, sql, gte } from "drizzle-orm";
 import { recipePer100, round, forGrams, add, ZERO, macrosOf, type Macros } from "@/lib/nutrition";
 import { score } from "@/lib/rank";
 import { measurableFor, type Measurable, type Container } from "@/lib/measures";
+import { isChain, isOutsideIngredient, matchesQuery } from "@/lib/picker";
 
 export type Meal = "breakfast" | "lunch" | "dinner" | "snack";
 export const MEALS: Meal[] = ["breakfast", "lunch", "dinner", "snack"];
@@ -121,12 +122,12 @@ export async function quickAdd(meal: Meal, limit = 20) {
  *  "dinner" must still be findable at lunch. */
 export async function searchFoods(q: string, meal?: Meal, limit = 40) {
   const needle = q.trim().toLowerCase();
-  const rs = (await db.select().from(recipes)).map(r => ({
+  const rs = (await db.select().from(recipes)).filter(r => !isChain(r.id)).map(r => ({
     targetType: "recipe" as const, targetId: r.id, label: r.name, nameMr: r.nameMr,
     meals: JSON.parse(r.mealTypes) as Meal[], confidence: r.confidence, logAs: r.logAs,
   }));
   const is = (await db.select().from(ingredients))
-    .filter(i => ["fruit","packaged","protein","dairy","staple"].includes(i.group))
+    .filter(i => ["fruit","packaged","protein","dairy","staple"].includes(i.group) && !isOutsideIngredient(i.id))
     .map(i => ({
       targetType: "ingredient" as const, targetId: i.id, label: i.name, nameMr: i.nameMr,
       meals: MEALS, confidence: (i.source === "estimate" ? "estimated" : "measured") as ResolvedFood["confidence"],
@@ -139,4 +140,29 @@ export async function searchFoods(q: string, meal?: Meal, limit = 40) {
     .map(f => ({ ...f, forThisMeal: meal ? f.meals.includes(meal) : true }))
     .sort((a, b) => a.label.localeCompare(b.label))
     .slice(0, limit);
+}
+
+/** Chain-restaurant items matching a search — fetched on demand by the
+ *  picker, so hundreds of menu items never weigh down the Today page. */
+export async function searchChains(q: string, meal?: Meal, limit = 40) {
+  if (q.trim().length < 2) return [];
+  const rows = await db.select({ id: recipes.id, name: recipes.name, meals: recipes.mealTypes, confidence: recipes.confidence })
+    .from(recipes).where(sql`${recipes.id} like 'ch-%'`);
+  // Best first: items whose own name (after "Chain · ") starts with a word
+  // you typed, then the plainest (shortest) name — so "margherita" puts
+  // the Margherita above Double Cheese Margherita.
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const rank = (name: string) => {
+    const own = (name.split(" · ")[1] ?? name).toLowerCase();
+    return words.some(w => own.startsWith(w)) ? 0 : 1;
+  };
+  return rows
+    .filter(r => matchesQuery(r.name, q))
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.length - b.name.length || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map(r => ({
+      targetType: "recipe" as const, targetId: r.id, label: r.name, nameMr: null,
+      confidence: r.confidence as ResolvedFood["confidence"],
+      forThisMeal: meal ? (JSON.parse(r.meals) as Meal[]).includes(meal) : true,
+    }));
 }
