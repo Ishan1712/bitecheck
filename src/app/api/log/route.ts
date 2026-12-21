@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { foodLog, bodyLog } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
-import { resolveFood, amountFor, type Meal } from "@/lib/food";
+import { resolveFood, amountFor, amountForParts, type Meal } from "@/lib/food";
+import type { PartAmount } from "@/lib/builds";
 import { revalidatePath } from "next/cache";
 import { round, scale, macrosOf } from "@/lib/nutrition";
 
@@ -15,9 +16,11 @@ type AddBody = {
   date: string; meal: Meal;
   targetType: "ingredient" | "recipe"; targetId: string;
   grams: number; qty?: number; portionId?: string | null;
+  /** logged by its parts (lib/builds.ts) — grams is then ignored */
+  parts?: PartAmount[] | null;
   confidenceOverride?: "measured" | "estimated" | "guess";
 };
-type EditBody   = { op: "edit"; id: string; grams: number };
+type EditBody   = { op: "edit"; id: string; grams: number; parts?: PartAmount[] | null };
 type DeleteBody = { op: "delete"; id: string };
 type WaterBody  = { op: "water"; date: string; deltaMl: number };
 type Body = AddBody | EditBody | DeleteBody | WaterBody;
@@ -43,7 +46,7 @@ export async function POST(req: Request) {
 }
 
 async function add(b: AddBody) {
-  if (!(b.grams > 0)) throw new Error("Enter an amount greater than 0 g.");
+  if (!b.parts?.length && !(b.grams > 0)) throw new Error("Enter an amount greater than 0 g.");
 
   // Replayed from the offline queue? Don't write it twice.
   const id = b.clientId ?? crypto.randomUUID();
@@ -52,6 +55,16 @@ async function add(b: AddBody) {
 
   const food = await resolveFood({ targetType: b.targetType, targetId: b.targetId });
   if (!food) throw new Error("That food is no longer in the database.");
+
+  if (b.parts?.length) {
+    const p = amountForParts(food, b.parts);
+    await db.insert(foodLog).values({
+      id, date: b.date, meal: b.meal, targetType: b.targetType, targetId: b.targetId,
+      label: p.label, portionId: null, qty: 1, grams: p.grams, ...p.m,
+      confidence: p.confidence, parts: p.parts, createdAt: new Date(),
+    }).onConflictDoNothing();
+    return { ok: true, id, ...p.m };
+  }
 
   const m = amountFor(food, b.grams);
   // onConflictDoNothing: two replays racing each other still write one row.
@@ -68,17 +81,28 @@ async function add(b: AddBody) {
 }
 
 async function edit(b: EditBody) {
-  if (!(b.grams > 0)) throw new Error("Enter an amount greater than 0 g.");
+  if (!b.parts?.length && !(b.grams > 0)) throw new Error("Enter an amount greater than 0 g.");
   const [row] = await db.select().from(foodLog).where(eq(foodLog.id, b.id));
   if (!row) throw new Error("That entry has already been removed.");
 
   // Re-resolve against the CURRENT recipe: an edit is a fresh statement of intent.
   const food = await resolveFood({ targetType: row.targetType, targetId: row.targetId });
+
+  if (b.parts?.length) {
+    if (!food) throw new Error("That dish is no longer in the database.");
+    const p = amountForParts(food, b.parts);
+    await db.update(foodLog).set({ label: p.label, grams: p.grams, qty: 1, portionId: null, ...p.m,
+      confidence: p.confidence, parts: p.parts }).where(eq(foodLog.id, b.id));
+    return { ok: true, ...p.m };
+  }
+
+  // Weighed as a whole dish now: the per-part split no longer applies.
   const m = food
     ? amountFor(food, b.grams)
     : scaleSnapshot(row, b.grams);           // recipe gone? scale what was recorded.
 
-  await db.update(foodLog).set({ grams: b.grams, ...m }).where(eq(foodLog.id, b.id));
+  await db.update(foodLog).set({ grams: b.grams, ...m,
+    ...(row.parts && food ? { parts: null, label: food.label } : {}) }).where(eq(foodLog.id, b.id));
   return { ok: true, ...m };
 }
 

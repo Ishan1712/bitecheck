@@ -4,6 +4,8 @@ import type { Macros } from "@/lib/nutrition";
 import { containersFor, fraction, type Measurable, type Container } from "@/lib/measures";
 import { MeasureArt, tintFor } from "./MeasureArt";
 import { MyCupForm } from "./MyCupForm";
+import type { ResolvedPart } from "@/lib/food";
+import type { PartAmount } from "@/lib/builds";
 
 export type SheetFood = {
   targetType: "ingredient" | "recipe"; targetId: string;
@@ -12,14 +14,15 @@ export type SheetFood = {
   portions: { id:string; label:string; grams:number; isDefault:boolean; errorBand:number }[];
   measure?: Measurable | null;
   myContainers?: Container[];
+  build?: { note: string; parts: ResolvedPart[] } | null;
 };
 
 export function AmountSheet({
-  food, initialGrams, initialQty, busy, onCancel, onSubmit, onDelete,
+  food, initialGrams, initialQty, initialParts, busy, onCancel, onSubmit, onDelete,
 }: {
-  food: SheetFood; initialGrams?: number; initialQty?: number; busy?: boolean;
+  food: SheetFood; initialGrams?: number; initialQty?: number; initialParts?: PartAmount[] | null; busy?: boolean;
   onCancel: () => void;
-  onSubmit: (v: { grams:number; qty:number; portionId:string|null }) => void;
+  onSubmit: (v: { grams:number; qty:number; portionId:string|null; parts?: PartAmount[] }) => void;
   onDelete?: () => void;
 }) {
   const def = food.portions.find(p => p.isDefault) ?? food.portions[0] ?? null;
@@ -42,13 +45,44 @@ export function AmountSheet({
   const options = useMemo(() => {
     if (!ms) return [];
     // Your usual portion, if this is a drink with one (e.g. your 110 ml coffee).
-    const usual: Container[] = def && ms.kind !== "spoon"
+    const std = containersFor(ms, mine);
+    // Skip "your usual" when a standard size already matches it (curd: 100 g = small vati).
+    const usualMl = def ? Math.round(def.grams / ms.density) : 0;
+    const usual: Container[] = def && ms.kind !== "spoon" && !std.some(c => Math.abs(c.ml - usualMl) <= c.ml * 0.05)
       ? [{ id: `usual:${def.id}`, label: `Your usual (${def.label})`, ml: Math.round(def.grams / ms.density), shape: /glass/i.test(def.label) ? "tumbler" : "cup", hint: "as you answered" }]
       : [];
-    return [...usual, ...containersFor(ms, mine)];
+    return [...usual, ...std];
   }, [ms, def, mine]);
-  const [mode, setMode] = useState<"measure" | "classic">(
-    ms && ms.kind !== "spoon" && initialGrams == null ? "measure" : "classic");
+  /* ── logging by parts (rice + chicken, chillas + paneer + soya) ── */
+  const bp = food.build?.parts ?? null;
+  const [amounts, setAmounts] = useState<Record<string, number>>(() => Object.fromEntries((bp ?? []).map(p => {
+    const saved = initialParts?.find(a => a.key === p.key);
+    return [p.key, saved ? +(saved.grams / p.unitG).toFixed(2) : initialParts ? 0 : p.amount];
+  })));
+  const [mineParts, setMineParts] = useState<Set<string>>(() => new Set(initialParts ? (bp ?? []).map(p => p.key) : []));
+  const setPart = (key: string, v: number) => {
+    const part = bp?.find(p => p.key === key);
+    if (!bp || !part) return;
+    const n = Math.max(0, Math.round(v * 100) / 100);
+    setAmounts(a => {
+      const next = { ...a, [key]: n };
+      // Paneer and soya follow the number of chillas until you set them.
+      for (const f of bp) if (f.follows === key && !mineParts.has(f.key))
+        next[f.key] = Math.round(f.amount * n / part.amount);
+      return next;
+    });
+    setMineParts(s => new Set(s).add(key));
+  };
+  const partG = (p: ResolvedPart) => (amounts[p.key] ?? 0) * p.unitG;
+  const built = useMemo(() => (bp ?? []).reduce((t, p) => {
+    const g = partG(p);
+    return { grams: t.grams + g, kcal: t.kcal + p.per100.kcal * g / 100, protein: t.protein + p.per100.protein * g / 100,
+             carbs: t.carbs + p.per100.carbs * g / 100, fat: t.fat + p.per100.fat * g / 100 };
+  }, { grams: 0, kcal: 0, protein: 0, carbs: 0, fat: 0 }), [bp, amounts]);
+
+  const [mode, setMode] = useState<"build" | "measure" | "classic">(
+    bp && (initialParts || initialGrams == null) ? "build"
+    : ms && ms.kind !== "spoon" && initialGrams == null ? "measure" : "classic");
   const [cid, setCid] = useState<string>(() => options[0]?.id ?? "");
   const [mq, setMq] = useState(1);
   const [typedMl, setTypedMl] = useState<number | null>(null);
@@ -57,13 +91,18 @@ export function AmountSheet({
   const ml = typedMl ?? (chosen ? chosen.ml * mq : 0);
   const measured = ms ? ml * ms.density : 0;
 
-  const effective = mode === "measure" && ms ? measured : classic;
-  const m = useMemo(() => ({
+  const effective = mode === "build" && bp ? built.grams : mode === "measure" && ms ? measured : classic;
+  const m = useMemo(() => mode === "build" && bp ? built : ({
     kcal: food.per100.kcal * effective / 100,
     protein: food.per100.protein * effective / 100,
     carbs: food.per100.carbs * effective / 100,
     fat: food.per100.fat * effective / 100,
-  }), [food.per100, effective]);
+  }), [food.per100, effective, mode, bp, built]);
+  const tabs = [
+    ...(bp ? [["build", bp.map(p => p.short.replace(/^./, c => c.toUpperCase())).join(" + ")]] : []),
+    ...(ms ? [["measure", ms.kind === "spoon" ? "Spoons" : "Cup / vati / ml"]] : []),
+    ["classic", counted ? "Count / weigh" : "Weigh (g)"],
+  ] as ["build" | "measure" | "classic", string][];
 
   const setQtySafe = (n: number) => { setQty(Math.max(1, n)); setTouched(false); };
 
@@ -79,16 +118,63 @@ export function AmountSheet({
           {Math.round(food.per100.kcal)} kcal/100g · {food.per100.protein.toFixed(1)} P
         </p>
 
-        {ms && (
-          <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1">
-            {([["measure", ms.kind === "spoon" ? "Spoons" : "Cup / glass / ml"], ["classic", counted ? "Count / weigh" : "Weigh (g)"]] as const).map(([k, l]) => (
+        {tabs.length > 1 && (
+          <div className={`mt-3 grid gap-1 rounded-lg bg-surface-2 p-1 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+            {tabs.map(([k, l]) => (
               <button key={k} type="button" onClick={() => setMode(k)}
                 className={`rounded-md py-2 text-[13px] ${mode === k ? "bg-surface font-medium text-ink shadow-sm" : "text-ink-2"}`}>{l}</button>
             ))}
           </div>
         )}
 
-        {ms && mode === "measure" ? (
+        {bp && mode === "build" ? (
+          <div className="mt-3 flex flex-col gap-2.5">
+            {bp.map(p => {
+              const amt = amounts[p.key] ?? 0, g = partG(p);
+              return (
+                <div key={p.key} className="rounded-xl border border-rule p-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[14px] font-medium">{p.label}</span>
+                    <span className="tnum font-mono text-[11.5px] text-ink-2">
+                      {Math.round(p.per100.kcal * g / 100)} kcal · {(p.per100.protein * g / 100).toFixed(1)} P
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] text-ink-3">{p.hint}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Step onClick={() => setPart(p.key, amt - p.step)} label={`less ${p.short}`}>−</Step>
+                    {p.counted ? (
+                      <span className="flex flex-1 items-baseline justify-center gap-1.5">
+                        <span className="tnum font-display text-2xl font-semibold">{fraction(amt)}</span>
+                        <span className="text-[13px] text-ink-2">{amt === 1 ? p.counted.one : p.counted.many}</span>
+                        <span className="tnum font-mono text-[11px] text-ink-3">= {Math.round(g)} g</span>
+                      </span>
+                    ) : (
+                      <span className="flex flex-1 items-center justify-center gap-1.5">
+                        <input type="number" inputMode="decimal" min={0} step={p.step} value={Math.round(amt)}
+                          aria-label={`${p.label}, grams`}
+                          onChange={e => setPart(p.key, Number(e.target.value))}
+                          className="tnum w-24 rounded-md border border-rule bg-ground px-2.5 py-2 text-right font-mono text-[16px]" />
+                        <span className="font-mono text-[12px] text-ink-3">g</span>
+                      </span>
+                    )}
+                    <Step onClick={() => setPart(p.key, amt + p.step)} label={`more ${p.short}`}>+</Step>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {p.presets.map(x => (
+                      <button key={x.label} type="button" onClick={() => setPart(p.key, x.amount)}
+                        className={`rounded-md border px-2.5 py-1 text-[12px] ${amt === x.amount ? "border-accent bg-accent-soft text-accent-ink" : "border-rule text-ink-2"}`}>
+                        {x.label}{!p.counted && !/g$/.test(x.label) ? <span className="text-ink-3"> · {x.amount} g</span> : null}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            <p className="tnum rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink-2">
+              Plate total <strong className="text-ink">{Math.round(built.grams)} g</strong>. {food.build?.note}
+            </p>
+          </div>
+        ) : ms && mode === "measure" ? (
           <div className="mt-3 flex max-h-[52dvh] flex-col gap-3 overflow-y-auto">
             <div className="grid grid-cols-3 gap-1.5">
               {options.map(o => (
@@ -221,7 +307,10 @@ export function AmountSheet({
             </button>
           )}
           <button type="button" disabled={busy || !(effective > 0)}
-            onClick={() => onSubmit({ grams: Math.round(effective), qty, portionId })}
+            onClick={() => onSubmit(mode === "build" && bp
+              ? { grams: Math.round(effective), qty: 1, portionId: null,
+                  parts: bp.map(p => ({ key: p.key, grams: +partG(p).toFixed(1) })).filter(a => a.grams > 0) }
+              : { grams: Math.round(effective), qty, portionId })}
             className="ml-auto rounded-lg bg-accent px-6 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50">
             {busy ? "Saving…" : onDelete ? "Save" : "Add"}
           </button>

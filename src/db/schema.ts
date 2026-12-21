@@ -115,6 +115,8 @@ export const foodLog = pgTable("food_log", {
   iron:       real("iron").default(0).notNull(),
 
   confidence: text("confidence", { enum: ["measured","estimated","guess"] }).notNull(),
+  /** Dishes logged by their parts (lib/builds.ts): JSON [{ key, grams }]. */
+  parts:      text("parts"),
   createdAt:  timestamp("created_at", { withTimezone: true }).notNull(),
 }, (t) => [index("food_log_date_idx").on(t.date), index("food_log_target_idx").on(t.targetId)]);
 

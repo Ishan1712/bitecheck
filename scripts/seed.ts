@@ -10,7 +10,7 @@
  * snapshot either way, but the corrections themselves would be gone. */
 import { openDb } from "./db";
 import { ingredients, recipes, recipeItems, portions, profile, exercises } from "../src/db/schema";
-import { count } from "drizzle-orm";
+import { count, and, eq } from "drizzle-orm";
 import { INGREDIENTS } from "../src/seed/ingredients";
 import { RECIPES as HOME_RECIPES } from "../src/seed/recipes";
 import { STREET } from "../src/seed/street";
@@ -18,6 +18,11 @@ const RECIPES = [...HOME_RECIPES, ...STREET];
 import { PORTIONS, OUTSIDE } from "../src/seed/portions";
 import { loadChains } from "../src/seed/chains";
 import { recipePer100, round, macrosOf, NUTRIENTS, type Macros } from "../src/lib/nutrition";
+
+/** [id, old seed name, new name] */
+const RENAMES: [string, string, string][] = [
+  ["chole", "Chole", "Chole, homemade"],
+];
 
 async function main() {
   const { db, close, where } = await openDb();
@@ -170,6 +175,10 @@ To replace everything:                          npm run db:seed -- --force`);
       const created = new Set((await tx.insert(recipes).values(recRows).onConflictDoNothing()
         .returning({ id: recipes.id })).map(r => r.id));
       n.recipes = created.size;
+      // Renames of seed dishes — applied only while the name is still the
+      // old seed name, so a name changed in the editor is never overwritten.
+      for (const [id, from, to] of RENAMES)
+        await tx.update(recipes).set({ name: to }).where(and(eq(recipes.id, id), eq(recipes.name, from)));
       // Ingredients rows only for recipes created just now — never graft onto
       // an existing recipe, whose item list may have been edited.
       const mine = itemRows.filter(it => created.has(it.recipeId));

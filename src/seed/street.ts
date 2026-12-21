@@ -348,4 +348,13 @@ export const STREET: SeedRecipe[] = [
   one("ni-chicken-biryani", "Chicken biryani (restaurant plate)", LD, "pressure_cook", 450, "1 plate",
     [["basmati-raw", 110], ["chicken-curry-cut", 150, "boneless weight"], ["groundnut-oil", 15], ["ghee", 10], ["curd", 30], ["onion", 40],
      ["ginger-garlic", 5], ["masala-mix", 4]], "Weight logged includes ~50 g bone on bone-in pieces."),
+  /* The restaurant plate split in two, so a plate can be logged as "this much
+     rice + these pieces". Together they are exactly the plate above. */
+  { id: "ni-biryani-rice", name: "Biryani rice only (restaurant)", meals: LD, method: "pressure_cook", cookedG: 300,
+    confidence: "estimated", items: rows([["basmati-raw", 110], ["ghee", 10], ["groundnut-oil", 8, "fried onions"], ["onion", 25], ["masala-mix", 2]]),
+    notes: "The rice of a restaurant chicken biryani. A plate's rice ≈ 300 g." },
+  { id: "ni-biryani-chicken", name: "Biryani chicken pieces, bone-in (restaurant)", meals: LD, method: "pressure_cook", cookedG: 180,
+    confidence: "estimated", items: rows([["chicken-curry-cut", 150, "meat on 2 bone-in pieces"], ["curd", 30], ["onion", 15], ["groundnut-oil", 7],
+      ["ginger-garlic", 5], ["masala-mix", 2]]),
+    notes: "Weighed with the bone: 2 pieces ≈ 180 g, of which ~50 g is bone." },
 ];

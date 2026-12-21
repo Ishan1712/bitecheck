@@ -5,6 +5,7 @@ import { AmountSheet, type SheetFood } from "./AmountSheet";
 import { Chip } from "./Chip";
 import { send } from "@/lib/queue";
 import { groupFoods, countGroups } from "@/lib/picker";
+import type { PartAmount } from "@/lib/builds";
 
 export type PickerFood = {
   targetType: "ingredient"|"recipe"; targetId: string; label: string;
@@ -14,6 +15,7 @@ export type PickerFood = {
 export type LoggedEntry = {
   id: string; label: string; grams: number; qty: number; kcal: number; protein: number;
   confidence: "measured"|"estimated"|"guess"; targetType: "ingredient"|"recipe"; targetId: string;
+  parts?: PartAmount[] | null;
 };
 
 /* One client island owns all logging interaction for the day. */
@@ -156,12 +158,12 @@ export function Logger({
       {sheet && (
         <AmountSheet
           food={sheet.food} busy={busy}
-          initialGrams={sheet.entry?.grams} initialQty={sheet.entry?.qty}
+          initialGrams={sheet.entry?.grams} initialQty={sheet.entry?.qty} initialParts={sheet.entry?.parts}
           onCancel={() => setSheet(null)}
           onDelete={sheet.entry ? () => run({ op:"delete", id: sheet.entry!.id }) : undefined}
           onSubmit={v => run(
             sheet.entry
-              ? { op:"edit", id: sheet.entry.id, grams: v.grams }
+              ? { op:"edit", id: sheet.entry.id, grams: v.grams, parts: v.parts ?? null }
               : { op:"add", date, meal, targetType: sheet.food.targetType, targetId: sheet.food.targetId, ...v },
           )}
         />

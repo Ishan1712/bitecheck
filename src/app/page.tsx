@@ -144,6 +144,7 @@ const DayLink = ({ to, label, children }: { to:string; label:string; children:Re
 const toEntry = (r: FoodLogRow): LoggedEntry => ({
   id:r.id, label:r.label, grams:r.grams, qty:r.qty, kcal:r.kcal, protein:r.protein,
   confidence:r.confidence, targetType:r.targetType, targetId:r.targetId,
+  parts: r.parts ? JSON.parse(r.parts) : null,
 });
 
 async function quickFor(meal: Meal): Promise<PickerFood[]> {

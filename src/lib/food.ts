@@ -6,6 +6,7 @@ import { recipePer100, round, forGrams, add, ZERO, macrosOf, type Macros } from 
 import { score } from "@/lib/rank";
 import { measurableFor, type Measurable, type Container } from "@/lib/measures";
 import { isChain, isOutsideIngredient, matchesQuery } from "@/lib/picker";
+import { buildFor, describeParts, type BuildPart, type PartAmount } from "@/lib/builds";
 
 export type Meal = "breakfast" | "lunch" | "dinner" | "snack";
 export const MEALS: Meal[] = ["breakfast", "lunch", "dinner", "snack"];
@@ -19,7 +20,16 @@ export type ResolvedFood = FoodRef & {
   portions: { id: string; label: string; grams: number; isDefault: boolean; errorBand: number }[];
   /** Can be measured by cup / glass / spoon, and at what density. */
   measure: Measurable | null;
+  /** Can be logged by its parts (rice + chicken…): each part resolved. */
+  build?: { note: string; parts: ResolvedPart[] } | null;
 };
+export type ResolvedPart = BuildPart & {
+  name: string; per100: Macros; confidence: ResolvedFood["confidence"];
+  /** grams in one counted piece; 1 for parts measured in grams */
+  unitG: number;
+};
+
+const RANK = { measured: 0, estimated: 1, guess: 2 } as const;
 
 /** Your own weighed cups and glasses, oldest first. */
 export async function myContainers(): Promise<Container[]> {
@@ -31,9 +41,53 @@ export async function myContainers(): Promise<Container[]> {
 /** Anything loggable → a per-100 g profile. This is the single place that
  *  knows how a recipe differs from a raw ingredient. */
 export async function resolveFood(ref: FoodRef): Promise<ResolvedFood | null> {
+  const f = await resolveOne(ref);
+  if (!f) return null;
+  const b = buildFor(ref.targetType, ref.targetId);
+  if (!b) return f;
+  const parts: ResolvedPart[] = [];
+  for (const p of b.parts) {
+    const r = await resolveOne({ targetType: p.targetType, targetId: p.targetId });
+    if (!r) return f;                        // a part is missing: log the dish whole
+    const unit = p.counted ? (r.portions.find(x => x.isDefault) ?? r.portions[0]) : null;
+    parts.push({ ...p, name: r.label, per100: r.per100, confidence: r.confidence, unitG: unit?.grams ?? 1 });
+  }
+  return { ...f, build: { note: b.note, parts } };
+}
+
+/** A dish logged by its parts → the entry to save: summed snapshot, a label
+ *  that says what was on the plate, and the parts to reopen it with. */
+export function amountForParts(f: ResolvedFood, amounts: PartAmount[]) {
+  if (!f.build) throw new Error("This dish can't be logged by parts.");
+  const known = new Map(f.build.parts.map(p => [p.key, p]));
+  const clean: PartAmount[] = [];
+  for (const a of amounts) {
+    const p = known.get(a.key);
+    if (!p) throw new Error(`Unknown part "${a.key}".`);
+    if (!(a.grams >= 0) || a.grams > 5000) throw new Error(`Check the amount for ${p.label}.`);
+    if (a.grams > 0) clean.push({ key: a.key, grams: +a.grams.toFixed(1) });
+  }
+  if (!clean.length) throw new Error("Enter an amount for at least one part.");
+  let total = ZERO, grams = 0, conf: ResolvedFood["confidence"] = "measured";
+  for (const a of clean) {
+    const p = known.get(a.key)!;
+    total = add(total, forGrams(p.per100, a.grams));
+    grams += a.grams;
+    if (RANK[p.confidence] > RANK[conf]) conf = p.confidence;
+  }
+  const unitG = Object.fromEntries(f.build.parts.map(p => [p.key, p.unitG]));
+  return {
+    m: round(total), grams: +grams.toFixed(1), confidence: conf, parts: JSON.stringify(clean),
+    label: `${f.label} (${describeParts(buildFor(f.targetType, f.targetId)!, clean, unitG)})`,
+  };
+}
+
+async function resolveOne(ref: FoodRef): Promise<ResolvedFood | null> {
+  // Smallest first, so sizes read small → medium → large.
   const ps = (await db.select().from(portions)
     .where(and(eq(portions.targetType, ref.targetType), eq(portions.targetId, ref.targetId))))
-    .map(p => ({ id:p.id, label:p.label, grams:p.grams, isDefault:p.isDefault, errorBand:p.errorBand }));
+    .map(p => ({ id:p.id, label:p.label, grams:p.grams, isDefault:p.isDefault, errorBand:p.errorBand }))
+    .sort((a, b) => a.grams - b.grams);
 
   if (ref.targetType === "ingredient") {
     const [i] = await db.select().from(ingredients).where(eq(ingredients.id, ref.targetId));

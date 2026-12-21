@@ -36,6 +36,13 @@
       "when": 1797164344761,
       "tag": "0004_more_nutrients",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797873656423,
+      "tag": "0005_food_log_parts",
+      "breakpoints": true
     }
   ]
 }

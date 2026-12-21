@@ -34,7 +34,12 @@ export const PORTIONS: SeedPortion[] = [
   { id:"p-pav-large",  targetType:"ingredient", targetId:"pav",           label:"1 large pav",  grams:50,  errorBand:14 },
   { id:"p-butter",     targetType:"ingredient", targetId:"butter",        label:"1 tsp",        grams:5,   isDefault:true, errorBand:14 },
   { id:"p-ghee",       targetType:"ingredient", targetId:"ghee",          label:"1 tsp",        grams:5,   isDefault:true, errorBand:14 },
-  { id:"p-curd",       targetType:"ingredient", targetId:"curd",          label:"1 katori",     grams:100, isDefault:true, errorBand:18 },
+  { id:"p-curd",       targetType:"ingredient", targetId:"curd",          label:"1 small vati (100 g)", grams:100, isDefault:true, errorBand:18 },
+  { id:"p-curd-katori",targetType:"ingredient", targetId:"curd",          label:"1 katori (150 ml)", grams:156, errorBand:25 },
+  /* Aloo paratha sizes — medium is the recipe's own (p-paratha-aloo, 117 g).
+     Same thickness, so weight follows the area: 15 / 18 / 22 cm across. */
+  { id:"p-paratha-aloo-small", targetType:"recipe", targetId:"paratha-aloo", label:"1 small paratha",  grams:80,  errorBand:25 },
+  { id:"p-paratha-aloo-large", targetType:"recipe", targetId:"paratha-aloo", label:"1 large paratha",  grams:175, errorBand:50 },
   { id:"p-bread",      targetType:"ingredient", targetId:"white-bread",   label:"1 slice",      grams:25,  isDefault:true, errorBand:13 },
   { id:"p-cheese-slice",targetType:"ingredient",targetId:"cheese-slice",  label:"1 slice",      grams:20,  isDefault:true, errorBand:4 },
   { id:"p-mayo",       targetType:"ingredient", targetId:"mayo-eggless",  label:"1 tbsp",       grams:15,  isDefault:true, errorBand:27 },

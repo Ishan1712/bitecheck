@@ -20,7 +20,8 @@ export const CONTAINERS: Container[] = [
   { id: "tbsp",    label: "Tablespoon",   ml: 15,  shape: "spoon-tbsp", hint: "measuring spoon = 3 tsp" },
   { id: "chai",    label: "Chai cup",     ml: 100, shape: "chai",       hint: "small cup / cutting glass" },
   { id: "cup",     label: "Cup",          ml: 150, shape: "cup",        hint: "tea or coffee cup" },
-  { id: "katori",  label: "Katori",       ml: 150, shape: "katori",     hint: "small steel bowl" },
+  { id: "vati",    label: "Small vati",   ml: 100, shape: "katori",     hint: "small steel bowl" },
+  { id: "katori",  label: "Katori / vati", ml: 150, shape: "katori",    hint: "regular steel bowl" },
   { id: "tumbler", label: "Steel glass",  ml: 250, shape: "tumbler",    hint: "everyday tumbler" },
   { id: "mug",     label: "Mug",          ml: 300, shape: "mug",        hint: "ceramic mug" },
   { id: "glass",   label: "Tall glass",   ml: 350, shape: "glass",      hint: "water / juice glass" },
@@ -32,7 +33,7 @@ export type Measurable = { kind: MeasureKind; density: number; source: string };
 
 const BY_KIND: Record<MeasureKind, string[]> = {
   liquid: ["chai", "cup", "tumbler", "mug", "glass", "tbsp", "tsp"],
-  bowl:   ["katori", "cup", "tbsp"],
+  bowl:   ["vati", "katori", "cup", "tbsp"],
   spoon:  ["tsp", "tbsp"],
 };
 /** Your own containers are drinkware and bowls, never spoons. */
@@ -41,6 +42,7 @@ const MINE_FOR: Record<MeasureKind, boolean> = { liquid: true, bowl: true, spoon
 /** Densities, g/ml. Sources noted; recipes that are mostly water are ~1. */
 const INGREDIENTS: Record<string, Measurable> = {
   "toned-milk":    { kind: "liquid", density: 1.03,  source: "milk ≈ 1.03 g/ml" },
+  "curd":          { kind: "bowl",   density: 1.04,  source: "USDA: 1 cup (237 ml) plain yogurt = 245 g" },
   "groundnut-oil": { kind: "spoon",  density: 0.916, source: "oil 13.6 g per 14.8 ml tbsp" },
   "sugar":         { kind: "spoon",  density: 0.845, source: "sugar 4.2 g per 5 ml tsp" },
   "pintola-pb":    { kind: "spoon",  density: 1.08,  source: "peanut butter 16 g per tbsp" },
@@ -49,6 +51,7 @@ const INGREDIENTS: Record<string, Measurable> = {
 const RECIPES: Record<string, Measurable> = {
   "coffee":          { kind: "liquid", density: 1.03, source: "milk coffee ≈ milk, 1.03 g/ml" },
   "sambar":          { kind: "bowl",   density: 1.02, source: "thin, mostly water — estimate" },
+  "chole":           { kind: "bowl",   density: 1.06, source: "thick gravy with whole chana — estimate" },
   "chutney-coconut": { kind: "spoon",  density: 1.05, source: "thick paste — estimate" },
 };
 

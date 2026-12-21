@@ -104,5 +104,7 @@ export function tintFor(id: string) {
   if (id === "sambar") return "#c8742e";
   if (id.startsWith("dal-")) return "#e3b23c";
   if (id === "chutney-coconut") return "#eef0dc";
+  if (id === "curd") return "#fbf8f0";
+  if (id === "chole") return "#b8692e";
   return "#9fd3e6";
 }
