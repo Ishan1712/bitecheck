@@ -25,7 +25,7 @@ export type ResolvedFood = FoodRef & {
 };
 export type ResolvedPart = BuildPart & {
   name: string; per100: Macros; confidence: ResolvedFood["confidence"];
-  /** grams in one counted piece; 1 for parts measured in grams */
+  /** grams in one counted piece, or in one ml; 1 for parts measured in grams */
   unitG: number;
 };
 
@@ -50,7 +50,7 @@ export async function resolveFood(ref: FoodRef): Promise<ResolvedFood | null> {
     const r = await resolveOne({ targetType: p.targetType, targetId: p.targetId });
     if (!r) return f;                        // a part is missing: log the dish whole
     const unit = p.counted ? (r.portions.find(x => x.isDefault) ?? r.portions[0]) : null;
-    parts.push({ ...p, name: r.label, per100: r.per100, confidence: r.confidence, unitG: unit?.grams ?? 1 });
+    parts.push({ ...p, name: r.label, per100: r.per100, confidence: r.confidence, unitG: unit?.grams ?? p.ml ?? 1 });
   }
   return { ...f, build: { note: b.note, parts } };
 }

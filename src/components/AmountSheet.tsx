@@ -150,11 +150,12 @@ export function AmountSheet({
                       </span>
                     ) : (
                       <span className="flex flex-1 items-center justify-center gap-1.5">
-                        <input type="number" inputMode="decimal" min={0} step={p.step} value={Math.round(amt)}
-                          aria-label={`${p.label}, grams`}
+                        <input type="number" inputMode="decimal" min={0} step={p.step} value={p.ml ? amt : Math.round(amt)}
+                          aria-label={`${p.label}, ${p.ml ? "ml" : "grams"}`}
                           onChange={e => setPart(p.key, Number(e.target.value))}
                           className="tnum w-24 rounded-md border border-rule bg-ground px-2.5 py-2 text-right font-mono text-[16px]" />
-                        <span className="font-mono text-[12px] text-ink-3">g</span>
+                        <span className="font-mono text-[12px] text-ink-3">{p.ml ? "ml" : "g"}</span>
+                        {p.ml ? <span className="tnum font-mono text-[11px] text-ink-3">= {Math.round(g)} g</span> : null}
                       </span>
                     )}
                     <Step onClick={() => setPart(p.key, amt + p.step)} label={`more ${p.short}`}>+</Step>
@@ -163,7 +164,7 @@ export function AmountSheet({
                     {p.presets.map(x => (
                       <button key={x.label} type="button" onClick={() => setPart(p.key, x.amount)}
                         className={`rounded-md border px-2.5 py-1 text-[12px] ${amt === x.amount ? "border-accent bg-accent-soft text-accent-ink" : "border-rule text-ink-2"}`}>
-                        {x.label}{!p.counted && !/g$/.test(x.label) ? <span className="text-ink-3"> · {x.amount} g</span> : null}
+                        {x.label}{!p.counted && !/(g|ml|none)$/.test(x.label) ? <span className="text-ink-3"> · {x.amount} {p.ml ? "ml" : "g"}</span> : null}
                       </button>
                     ))}
                   </div>

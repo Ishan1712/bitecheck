@@ -52,6 +52,7 @@ const RECIPES: Record<string, Measurable> = {
   "coffee":          { kind: "liquid", density: 1.03, source: "milk coffee ≈ milk, 1.03 g/ml" },
   "sambar":          { kind: "bowl",   density: 1.02, source: "thin, mostly water — estimate" },
   "chole":           { kind: "bowl",   density: 1.06, source: "thick gravy with whole chana — estimate" },
+  "chole-dry":       { kind: "bowl",   density: 0.8,  source: "whole chana with air between them: ~120 g a 150 ml katori — estimate" },
   "chutney-coconut": { kind: "spoon",  density: 1.05, source: "thick paste — estimate" },
 };
 

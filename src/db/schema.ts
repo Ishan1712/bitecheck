@@ -149,7 +149,7 @@ export const exercises = pgTable("exercises", {
 export const workoutSessions = pgTable("workout_sessions", {
   id:            text("id").primaryKey(),
   date:          text("date").notNull(),
-  kind:          text("kind", { enum: ["lifting","cardio","treadmill","cricket","other"] }).notNull(),
+  kind:          text("kind", { enum: ["lifting","cardio","treadmill","cricket","cycling","other"] }).notNull(),
   minutes:       real("minutes").notNull(),
   intensityMet:  real("intensity_met").notNull(),
   speedKmh:      real("speed_kmh"),             // treadmill only

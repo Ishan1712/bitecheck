@@ -299,6 +299,11 @@ export const RECIPES: SeedRecipe[] = [
     items:[{ing:"kabuli-chana",g:200,note:"dry weight"},{ing:"onion",g:150},{ing:"tomato",g:200},{ing:"groundnut-oil",g:20},
            {ing:"ginger-garlic",g:10},{ing:"masala-mix",g:12,note:"chole masala, salt"}],
     notes:"Punjabi-style, onion-tomato gravy. 1 katori (150 ml) ≈ 160 g. The restaurant plate is Chole bhature." },
+  { id:"chole-dry", name:"Chole, dry (sukhe chole), homemade", nameMr:"सुके छोले", meals:["breakfast","lunch","dinner","snack"],
+    method:"pan_fry", cookedG:620,
+    items:[{ing:"kabuli-chana",g:200,note:"dry weight, soaked and boiled (≈ 460 g boiled)"},{ing:"onion",g:100},{ing:"tomato",g:80},
+           {ing:"groundnut-oil",g:15,note:"1 tbsp"},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:12,note:"chole masala, amchur, salt"}],
+    notes:"Boiled chana tossed in a little onion-tomato masala, almost no gravy — about 158 kcal and 7 g protein per 100 g. Boiled chickpeas alone are 164 kcal/100 g (USDA FDC 173757); the masala adds oil but the onion and tomato dilute it. Wetter chole with gravy is Chole, homemade (112 kcal/100 g)." },
   { id:"rajma-masala", name:"Rajma masala", nameMr:"राजमा", meals:["lunch","dinner"], method:"pressure_cook", cookedG:950,
     items:[{ing:"rajma",g:200,note:"dry weight"},{ing:"onion",g:120},{ing:"tomato",g:200},{ing:"groundnut-oil",g:20},
            {ing:"ginger-garlic",g:10},{ing:"masala-mix",g:12}],
@@ -399,6 +404,12 @@ export const RECIPES: SeedRecipe[] = [
   { id:"chicken-stir-fry", name:"Stir-fried chicken (to add to rice)", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.78,
     items:[{ing:"chicken-curry-cut",g:500,note:"boneless"},{ing:"groundnut-oil",g:10},{ing:"soy-sauce",g:15},{ing:"ginger-garlic",g:10}],
     notes:"Weigh it cooked. Cooked chicken is denser than raw: 100 g cooked ≈ 128 g raw." },
+
+  /* ── air fryer ─────────────────────────────────────────────── */
+  { id:"fries-air-fryer", name:"French fries, air-fried, homemade", meals:["lunch","dinner","snack"], method:"air_fry",
+    yieldFactor:0.55,
+    items:[{ing:"potato",g:500,note:"peeled, cut into fries"},{ing:"groundnut-oil",g:9,note:"2 tsp tossed through the batch"},{ing:"masala-mix",g:2,note:"salt, peri-peri or chaat masala"}],
+    notes:"Air-frying dries the fries to ~55% of their raw weight, so cooked fries are denser than raw potato: ≈ 167 kcal per 100 g cooked with 2 tsp oil on 500 g. Generic air-fryer entries (FatSecret 128 kcal/100 g) assume less drying; frozen pre-fried fries in the air fryer are ~240 (McCain). Best: log it by its parts — raw potato + oil — which is exact however crisp they get." },
 
   /* ── chaat, burgers, pasta, pizza ──────────────────────────── */
   { id:"pani-puri", name:"Pani puri", nameMr:"पाणीपुरी", meals:["snack"], method:"deep_fry",

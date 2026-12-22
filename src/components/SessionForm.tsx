@@ -5,13 +5,26 @@ import { today as todayIso, prettyDate } from "@/lib/date";
 
 export type TreadmillPreset = { speedKmh: number; gradePct: number };
 export type EditableSession = {
-  id: string; kind: "lifting" | "treadmill" | "cricket" | "cardio" | "other";
+  id: string; kind: "lifting" | "treadmill" | "cricket" | "cycling" | "cardio" | "other";
   minutes: number; met: number; speedKmh: number | null; gradePct: number | null; hasSets: boolean;
   date: string; stepsInside: number | null;
 };
-type Kind = "lifting" | "treadmill" | "cricket";
-const KINDS: [Kind, string][] = [["lifting", "Weights"], ["treadmill", "Treadmill"], ["cricket", "Cricket"]];
-const HEADING: Record<Kind, string> = { lifting: "weights", treadmill: "treadmill", cricket: "cricket" };
+type Kind = "lifting" | "treadmill" | "cycling" | "cricket";
+const KINDS: [Kind, string][] = [["lifting", "Weights"], ["treadmill", "Treadmill"], ["cycling", "Cycling"], ["cricket", "Cricket"]];
+const HEADING: Record<Kind, string> = { lifting: "weights", treadmill: "treadmill", cycling: "indoor cycling", cricket: "cricket" };
+
+/** Indoor cycling, 2024 Adult Compendium (Bicycling) values. Watts are what
+ *  the bike's console shows; without a console, go by how it felt. */
+export const CYCLING = [
+  { met: 4.0,  label: "Easy",       watts: "~50 W",      hint: "can chat freely",          code: "01214" },
+  { met: 6.0,  label: "Moderate",   watts: "90–100 W",   hint: "talk in short sentences",  code: "01220" },
+  { met: 6.8,  label: "Steady",     watts: "101–125 W",  hint: "don't know? pick this",    code: "01200 general / 01224" },
+  { met: 8.0,  label: "Hard",       watts: "126–150 W",  hint: "a few words at a time",    code: "01228" },
+  { met: 9.0,  label: "Spin class", watts: "RPM / spin", hint: "instructor-led intervals", code: "01270" },
+  { met: 10.3, label: "Very hard",  watts: "151–199 W",  hint: "can't talk",               code: "01232" },
+];
+export const cyclingLabel = (met: number) =>
+  CYCLING.reduce((a, b) => Math.abs(b.met - met) < Math.abs(a.met - met) ? b : a);
 /** A usual Sunday match. */
 export const CRICKET_MINUTES = 120;
 
@@ -36,11 +49,12 @@ export function SessionForm({ date, onDone, presets, edit, initialKind }: {
   date: string; onDone?: () => void; presets?: TreadmillPreset[]; edit?: EditableSession; initialKind?: Kind;
 }) {
   const [kind, setKind] = useState<Kind>(
-    edit ? (edit.kind === "treadmill" || edit.kind === "cricket" ? edit.kind : "lifting") : initialKind ?? "lifting");
+    edit ? (edit.kind === "treadmill" || edit.kind === "cricket" || edit.kind === "cycling" ? edit.kind : "lifting") : initialKind ?? "lifting");
   const [minutes, setMinutes] = useState(edit?.minutes ?? (kind === "cricket" ? CRICKET_MINUTES : 60));
   const [phoneOn, setPhoneOn] = useState(edit?.stepsInside != null);
   const [gameSteps, setGameSteps] = useState<number>(edit?.stepsInside ?? 0);
   const [met, setMet] = useState(edit ? (EFFORT.find(e => effortLabel(e.met) === effortLabel(edit.met))?.met ?? 3.5) : 3.5);
+  const [cycMet, setCycMet] = useState(edit?.kind === "cycling" ? cyclingLabel(edit.met).met : 6.8);
   const [speed, setSpeed] = useState(edit?.speedKmh ?? 5.5);
   const [grade, setGrade] = useState(edit?.gradePct ?? 8);
   const [day, setDay] = useState(edit?.date ?? date);
@@ -64,6 +78,7 @@ export function SessionForm({ date, onDone, presets, edit, initialKind }: {
     }
     const detail = kind === "treadmill" ? { speedKmh: speed, gradePct: grade }
       : kind === "cricket" ? { stepsInside: phoneOn ? gameSteps : null }
+      : kind === "cycling" ? { met: cycMet }
       : { met };
     const body = edit
       ? { op: "session-edit", id: edit.id, minutes, date: day, ...detail }
@@ -88,7 +103,7 @@ export function SessionForm({ date, onDone, presets, edit, initialKind }: {
       {edit ? (
         <h3 className="font-display text-lg font-semibold">Edit {HEADING[kind]}</h3>
       ) : (
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-surface-2 p-1">
+        <div className="grid grid-cols-4 gap-1 rounded-lg bg-surface-2 p-1">
           {KINDS.map(([k, label]) => (
             <button key={k} type="button" onClick={() => pickKind(k)}
               className={`rounded-md py-2 text-[14px] font-medium ${
@@ -119,6 +134,27 @@ export function SessionForm({ date, onDone, presets, edit, initialKind }: {
             <Num label="Speed km/h" value={speed} onChange={setSpeed} step={0.1} min={3} max={6.4} />
             <Num label="Incline %" value={grade} onChange={setGrade} step={0.5} min={0} max={30} />
           </div>
+        </>
+      ) : kind === "cycling" ? (
+        <>
+          <p className="text-[12.5px] leading-relaxed text-ink-2">
+            Stationary bike or spin class. Pick the watts on the bike&rsquo;s screen if it shows them, otherwise how it felt.
+          </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {CYCLING.map(c => (
+              <button key={c.met} type="button" onClick={() => setCycMet(c.met)}
+                className={`flex flex-col items-center rounded-lg border px-2 py-2 ${
+                  c.met === cycMet ? "border-accent bg-accent-soft" : "border-rule"}`}>
+                <span className="text-[14px] font-medium">{c.label}</span>
+                <span className="tnum text-[11px] text-ink-2">{c.watts}</span>
+                <span className="text-[11px] text-ink-3">{c.hint}</span>
+              </button>
+            ))}
+          </div>
+          <Num label="Minutes pedalling" value={minutes} onChange={setMinutes} step={5} min={1} max={300} />
+          <p className="tnum text-[11.5px] text-ink-3">
+            {cycMet} MET · 2024 Compendium {CYCLING.find(c => c.met === cycMet)?.code}. Leave out warm-up rests and time off the bike.
+          </p>
         </>
       ) : kind === "cricket" ? (
         <>

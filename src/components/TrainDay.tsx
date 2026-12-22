@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { SessionForm, effortLabel, CRICKET_MINUTES, type TreadmillPreset, type EditableSession } from "./SessionForm";
+import { SessionForm, effortLabel, cyclingLabel, CRICKET_MINUTES, type TreadmillPreset, type EditableSession } from "./SessionForm";
 import { SetLogger, type SetV } from "./SetLogger";
 import { muscleShort } from "@/lib/muscles";
 import { ExerciseThumb } from "./ExerciseViewer";
@@ -14,7 +14,7 @@ export type SessionView = {
   exercises: { exerciseId: string; name: string; muscle: string | null; image: string | null; sets: SetV[]; last: { date: string; sets: SetV[] } | null }[];
 };
 
-const TITLE: Record<string, string> = { lifting: "Weights", treadmill: "Treadmill", cricket: "Cricket", cardio: "Cardio", other: "Other" };
+const TITLE: Record<string, string> = { lifting: "Weights", treadmill: "Treadmill", cricket: "Cricket", cycling: "Indoor cycling", cardio: "Cardio", other: "Other" };
 
 const isSunday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay() === 0;
 
@@ -50,6 +50,8 @@ export function TrainDay({ date, sessions, presets, playsCricket }: {
                   ? ` · ${s.speedKmh} km/h · ${s.gradePct}% incline`
                   : s.kind === "cricket"
                     ? ` · batting, bowling, fielding${s.steps ? ` · ${s.steps.toLocaleString("en-IN")} steps` : ""}`
+                    : s.kind === "cycling"
+                    ? ` · ${cyclingLabel(s.intensityMet).label.toLowerCase()} · ${cyclingLabel(s.intensityMet).watts}`
                     : ` · ${s.metDerived ? "effort from your sets" : `${effortLabel(s.intensityMet)} effort`}`}
               </p>
             </div>
@@ -85,6 +87,19 @@ export function TrainDay({ date, sessions, presets, playsCricket }: {
                   ? <> The {s.steps.toLocaleString("en-IN")} steps your phone counted during the game are taken out of
                     the day&rsquo;s step count, so they aren&rsquo;t counted twice.</>
                   : <> Your phone was in the bag, so none of the day&rsquo;s steps came from the game.</>}
+              </p>
+            </details>
+          )}
+
+          {s.kind === "cycling" && (
+            <details className="text-[12.5px] text-ink-2">
+              <summary className="cursor-pointer text-ink-3">Bike shows ~{s.kcalGross ?? s.kcalNet}? How is this worked out?</summary>
+              <p className="mt-1.5 leading-relaxed">
+                {cyclingLabel(s.intensityMet).label} indoor cycling is {s.intensityMet} MET (2024 Compendium, code{" "}
+                {cyclingLabel(s.intensityMet).code}) over {s.minutes} minutes. The 1 MET your body burns at rest is
+                already in your daily total, so bitecheck counts the other {+(s.intensityMet - 1).toFixed(1)} — {s.kcalNet} kcal
+                {s.kcalGross != null ? ` (the bike or a watch would show ~${s.kcalGross})` : ""}. Bike consoles often read
+                high: they don&rsquo;t know your weight or fitness.
               </p>
             </details>
           )}

@@ -21,7 +21,9 @@ export type BuildPart = {
   targetId: string;
   /** Counted in pieces (grams per piece = the food's default portion) instead of grams. */
   counted?: { one: string; many: string };
-  /** Default amount: grams, or pieces when counted. */
+  /** Measured in ml instead of grams; the number is g per ml. */
+  ml?: number;
+  /** Default amount: grams, pieces when counted, ml when measured in ml. */
   amount: number;
   /** One tap on − / + changes the amount by this much. */
   step: number;
@@ -91,6 +93,48 @@ const BUILDS_LIST: Build[] = [
     ],
   },
   {
+    id: "oats-hp-milk",
+    note: "Weigh the oats dry; measure the milk in ml. Already sweet: sugar or honey on top is a separate entry.",
+    parts: [
+      { key: "oats", label: "Pintola High Protein Oats, dry", short: "oats", targetType: "ingredient", targetId: "oats-pintola-hp-choc",
+        amount: 50, step: 5,
+        presets: [{ label: "25 g", amount: 25 }, { label: "40 g", amount: 40 }, { label: "50 g", amount: 50 }, { label: "75 g", amount: 75 }],
+        hint: "dry · 1 serving = 50 g" },
+      { key: "milk", label: "Toned milk", short: "milk", targetType: "ingredient", targetId: "toned-milk", ml: 1.03,
+        amount: 200, step: 25,
+        presets: [{ label: "100 ml", amount: 100 }, { label: "150 ml", amount: 150 }, { label: "200 ml", amount: 200 }, { label: "250 ml", amount: 250 }],
+        hint: "1 ml ≈ 1.03 g · water instead? set 0" },
+    ],
+  },
+  {
+    id: "oats-milk",
+    note: "Weigh the oats dry; measure the milk in ml. Sugar or honey on top is a separate entry.",
+    parts: [
+      { key: "oats", label: "Pintola rolled oats, dry", short: "oats", targetType: "ingredient", targetId: "oats-pintola",
+        amount: 40, step: 5,
+        presets: [{ label: "30 g", amount: 30 }, { label: "40 g", amount: 40 }, { label: "50 g", amount: 50 }, { label: "60 g", amount: 60 }],
+        hint: "dry · 1 serving = 40 g" },
+      { key: "milk", label: "Toned milk", short: "milk", targetType: "ingredient", targetId: "toned-milk", ml: 1.03,
+        amount: 200, step: 25,
+        presets: [{ label: "100 ml", amount: 100 }, { label: "150 ml", amount: 150 }, { label: "200 ml", amount: 200 }, { label: "250 ml", amount: 250 }],
+        hint: "1 ml ≈ 1.03 g · water instead? set 0" },
+    ],
+  },
+  {
+    id: "fries-air-fryer",
+    note: "The surest way: weigh the potato raw (peeled, cut) and measure the oil you tossed it in. Water lost in the air fryer has no calories, so this is exact whatever the fries weigh after.",
+    parts: [
+      { key: "potato", label: "Potato, raw (cut)", short: "potato", targetType: "ingredient", targetId: "potato",
+        amount: 200, step: 25,
+        presets: [{ label: "1 small", amount: 120 }, { label: "1 medium", amount: 200 }, { label: "2 medium", amount: 400 }, { label: "300 g", amount: 300 }],
+        hint: "raw weight · 1 medium potato ≈ 200 g" },
+      { key: "oil", label: "Oil", short: "oil", targetType: "ingredient", targetId: "groundnut-oil", ml: 0.916,
+        amount: 5, step: 2.5,
+        presets: [{ label: "none", amount: 0 }, { label: "½ tsp", amount: 2.5 }, { label: "1 tsp", amount: 5 }, { label: "2 tsp", amount: 10 }, { label: "1 tbsp", amount: 15 }],
+        hint: "ml · 1 tsp = 5 ml = 41 kcal · spray ≈ ½ tsp" },
+    ],
+  },
+  {
     id: "chilla-besan-soya-paneer",
     note: "Paneer and soya are the totals for all the chillas together. They follow the number of chillas until you change them.",
     parts: [
@@ -126,6 +170,7 @@ export function describeParts(b: Build, amounts: PartAmount[], unitG: Record<str
       const n = Math.round((g / (unitG[p.key] || 1)) * 4) / 4;
       return `${n} ${n === 1 ? p.counted.one : p.counted.many}`;
     }
+    if (p.ml) return `${p.short} ${Math.round(g / p.ml)} ml`;
     return `${p.short} ${Math.round(g)} g`;
   }).filter(Boolean).join(" · ");
 }

@@ -13,7 +13,7 @@ import { today } from "@/lib/date";
    training entries exactly the same way. */
 
 type Body =
-  | { op:"session"; clientId?:string; date:string; kind:"lifting"|"cardio"|"treadmill"|"cricket"|"other";
+  | { op:"session"; clientId?:string; date:string; kind:"lifting"|"cardio"|"treadmill"|"cricket"|"cycling"|"other";
       minutes:number; met?:number; speedKmh?:number; gradePct?:number; notes?:string;
       /** cricket: steps the phone counted during the game, if it was on you */
       stepsInside?:number|null }
@@ -64,6 +64,8 @@ async function session(b: Extract<Body,{op:"session"}>) {
   // Compendium 02054 (normal weights session) 3.5 · 15150 cricket 4.8
   const met = b.kind === "treadmill" ? 0 : b.kind === "cricket" ? CRICKET_MET : (b.met ?? 3.5);
   const stepsInside = stepsDuring(b.stepsInside, b.minutes);
+  if (b.kind === "cycling" && !(b.met != null && b.met >= 3 && b.met <= 17))
+    throw new Error("Pick how hard you rode.");
   if (b.kind === "treadmill" && (b.speedKmh == null || b.gradePct == null))
     throw new Error("Treadmill needs a speed and an incline.");
   if (b.kind === "treadmill" && (b.speedKmh! < 3 || b.speedKmh! > 6.4))
