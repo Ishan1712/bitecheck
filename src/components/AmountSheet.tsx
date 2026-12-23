@@ -6,6 +6,7 @@ import { MeasureArt, tintFor } from "./MeasureArt";
 import { MyCupForm } from "./MyCupForm";
 import type { ResolvedPart } from "@/lib/food";
 import type { PartAmount } from "@/lib/builds";
+import type { VariantOption } from "@/lib/variants";
 
 export type SheetFood = {
   targetType: "ingredient" | "recipe"; targetId: string;
@@ -15,15 +16,18 @@ export type SheetFood = {
   measure?: Measurable | null;
   myContainers?: Container[];
   build?: { note: string; parts: ResolvedPart[] } | null;
+  variants?: VariantOption[] | null;
 };
 
 export function AmountSheet({
-  food, initialGrams, initialQty, initialParts, busy, onCancel, onSubmit, onDelete,
+  food, initialGrams, initialQty, initialParts, busy, onCancel, onSubmit, onDelete, onSwitch,
 }: {
   food: SheetFood; initialGrams?: number; initialQty?: number; initialParts?: PartAmount[] | null; busy?: boolean;
   onCancel: () => void;
   onSubmit: (v: { grams:number; qty:number; portionId:string|null; parts?: PartAmount[] }) => void;
   onDelete?: () => void;
+  /** Boneless ↔ with bone: load the other version, keeping the amount. */
+  onSwitch?: (v: VariantOption, keep: { grams: number; qty: number }) => void;
 }) {
   const def = food.portions.find(p => p.isDefault) ?? food.portions[0] ?? null;
   const counted = food.logAs === "unit" && !!def;
@@ -117,6 +121,19 @@ export function AmountSheet({
         <p className="tnum mt-0.5 font-mono text-[11px] text-ink-3">
           {Math.round(food.per100.kcal)} kcal/100g · {food.per100.protein.toFixed(1)} P
         </p>
+
+        {food.variants && onSwitch && (
+          <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg border border-rule p-1">
+            {food.variants.map(v => {
+              const on = v.targetId === food.targetId;
+              return (
+                <button key={v.targetId} type="button" aria-pressed={on} disabled={busy}
+                  onClick={() => { if (!on) onSwitch(v, { grams: Math.round(effective), qty }); }}
+                  className={`rounded-md py-2 text-[13px] ${on ? "bg-accent-soft font-medium text-accent-ink" : "text-ink-2"}`}>{v.label}</button>
+              );
+            })}
+          </div>
+        )}
 
         {tabs.length > 1 && (
           <div className={`mt-3 grid gap-1 rounded-lg bg-surface-2 p-1 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>

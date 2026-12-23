@@ -20,8 +20,16 @@ import { loadChains } from "../src/seed/chains";
 import { recipePer100, round, macrosOf, NUTRIENTS, type Macros } from "../src/lib/nutrition";
 
 /** [id, old seed name, new name] */
-const RENAMES: [string, string, string][] = [
+/** [id, old name, new name, other changes] — applied only while a recipe still
+ *  has its old name, so a name you've changed in the editor is never touched. */
+const RENAMES: [string, string, string, Partial<typeof recipes.$inferInsert>?][] = [
   ["chole", "Chole", "Chole, homemade"],
+  ["chicken-sukka", "Chicken sukka", "Chicken sukka, boneless"],
+  // Bone-in pieces are counted, not weighed.
+  ["mutton-sukka", "Mutton sukka", "Mutton sukka, with bone", {
+    logAs: "unit",
+    notes: "Curry-cut goat on the bone. Weigh or count it WITH the bones: they're in the weight but carry no calories. 700 g raw ≈ 16 pieces, ≈ 45 g each cooked with their masala.",
+  }],
 ];
 
 async function main() {
@@ -177,8 +185,8 @@ To replace everything:                          npm run db:seed -- --force`);
       n.recipes = created.size;
       // Renames of seed dishes — applied only while the name is still the
       // old seed name, so a name changed in the editor is never overwritten.
-      for (const [id, from, to] of RENAMES)
-        await tx.update(recipes).set({ name: to }).where(and(eq(recipes.id, id), eq(recipes.name, from)));
+      for (const [id, from, to, more] of RENAMES)
+        await tx.update(recipes).set({ name: to, ...more }).where(and(eq(recipes.id, id), eq(recipes.name, from)));
       // Ingredients rows only for recipes created just now — never graft onto
       // an existing recipe, whose item list may have been edited.
       const mine = itemRows.filter(it => created.has(it.recipeId));

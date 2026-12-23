@@ -7,6 +7,7 @@ import { score } from "@/lib/rank";
 import { measurableFor, type Measurable, type Container } from "@/lib/measures";
 import { isChain, isOutsideIngredient, matchesQuery } from "@/lib/picker";
 import { buildFor, describeParts, type BuildPart, type PartAmount } from "@/lib/builds";
+import { variantsFor, type VariantOption } from "@/lib/variants";
 
 export type Meal = "breakfast" | "lunch" | "dinner" | "snack";
 export const MEALS: Meal[] = ["breakfast", "lunch", "dinner", "snack"];
@@ -22,6 +23,8 @@ export type ResolvedFood = FoodRef & {
   measure: Measurable | null;
   /** Can be logged by its parts (rice + chicken…): each part resolved. */
   build?: { note: string; parts: ResolvedPart[] } | null;
+  /** Versions to switch between on the sheet: boneless / with bone. */
+  variants?: VariantOption[] | null;
 };
 export type ResolvedPart = BuildPart & {
   name: string; per100: Macros; confidence: ResolvedFood["confidence"];
@@ -41,8 +44,9 @@ export async function myContainers(): Promise<Container[]> {
 /** Anything loggable → a per-100 g profile. This is the single place that
  *  knows how a recipe differs from a raw ingredient. */
 export async function resolveFood(ref: FoodRef): Promise<ResolvedFood | null> {
-  const f = await resolveOne(ref);
-  if (!f) return null;
+  const one = await resolveOne(ref);
+  if (!one) return null;
+  const f = { ...one, variants: variantsFor(ref.targetType, ref.targetId) };
   const b = buildFor(ref.targetType, ref.targetId);
   if (!b) return f;
   const parts: ResolvedPart[] = [];

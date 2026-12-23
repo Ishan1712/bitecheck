@@ -4,6 +4,7 @@ import { foodLog, bodyLog } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { resolveFood, amountFor, amountForParts, type Meal } from "@/lib/food";
 import type { PartAmount } from "@/lib/builds";
+import { areVariants } from "@/lib/variants";
 import { revalidatePath } from "next/cache";
 import { round, scale, macrosOf } from "@/lib/nutrition";
 
@@ -20,7 +21,11 @@ type AddBody = {
   parts?: PartAmount[] | null;
   confidenceOverride?: "measured" | "estimated" | "guess";
 };
-type EditBody   = { op: "edit"; id: string; grams: number; parts?: PartAmount[] | null };
+type EditBody   = {
+  op: "edit"; id: string; grams: number; parts?: PartAmount[] | null;
+  /** switch to the other version of the dish (boneless ↔ with bone; lib/variants.ts) */
+  targetId?: string;
+};
 type DeleteBody = { op: "delete"; id: string };
 type WaterBody  = { op: "water"; date: string; deltaMl: number };
 type Body = AddBody | EditBody | DeleteBody | WaterBody;
@@ -85,8 +90,16 @@ async function edit(b: EditBody) {
   const [row] = await db.select().from(foodLog).where(eq(foodLog.id, b.id));
   if (!row) throw new Error("That entry has already been removed.");
 
+  // Switching boneless ↔ with bone moves the entry to the sibling recipe;
+  // anything else would let an edit turn one food into an unrelated one.
+  const switching = !!b.targetId && b.targetId !== row.targetId;
+  if (switching && !areVariants(row.targetType, row.targetId, b.targetId!))
+    throw new Error("That entry can't be switched to a different food.");
+  const targetId = switching ? b.targetId! : row.targetId;
+
   // Re-resolve against the CURRENT recipe: an edit is a fresh statement of intent.
-  const food = await resolveFood({ targetType: row.targetType, targetId: row.targetId });
+  const food = await resolveFood({ targetType: row.targetType, targetId });
+  if (switching && !food) throw new Error("That version of the dish isn't in the database.");
 
   if (b.parts?.length) {
     if (!food) throw new Error("That dish is no longer in the database.");
@@ -102,7 +115,9 @@ async function edit(b: EditBody) {
     : scaleSnapshot(row, b.grams);           // recipe gone? scale what was recorded.
 
   await db.update(foodLog).set({ grams: b.grams, ...m,
-    ...(row.parts && food ? { parts: null, label: food.label } : {}) }).where(eq(foodLog.id, b.id));
+    ...(row.parts && food ? { parts: null, label: food.label } : {}),
+    ...(switching && food ? { targetId, label: food.label, confidence: food.confidence, portionId: null } : {}),
+  }).where(eq(foodLog.id, b.id));
   return { ok: true, ...m };
 }
 

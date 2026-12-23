@@ -28,7 +28,7 @@ export function Logger({
   const router = useRouter();
   const [open, setOpen]   = useState(false);
   const [q, setQ]         = useState("");
-  const [sheet, setSheet] = useState<{ food: SheetFood; entry?: LoggedEntry } | null>(null);
+  const [sheet, setSheet] = useState<{ food: SheetFood; entry?: LoggedEntry; keep?: { grams: number; qty: number } } | null>(null);
   const [err, setErr]     = useState<string | null>(null);
   const [busy, start]     = useTransition();
   // Chain-restaurant items are fetched as you type — hundreds of them would
@@ -53,6 +53,21 @@ export function Logger({
     if (!r.ok) { setErr("Couldn't load that food."); return; }
     setSheet({ food: await r.json(), entry });
     setOpen(false);
+  }
+
+  /* Boneless ↔ with bone: same sheet, other recipe, same amount typed so far.
+     Counted versions keep the count; weighed ones keep the grams. */
+  async function switchTo(v: { targetType: "ingredient"|"recipe"; targetId: string }, keep: { grams: number; qty: number }) {
+    if (!sheet) return;
+    setErr(null);
+    const r = await fetch(`/api/food?type=${v.targetType}&id=${encodeURIComponent(v.targetId)}`);
+    if (!r.ok) { setErr("Couldn't load that version."); return; }
+    const food: SheetFood = await r.json();
+    // Weighed → counted: turn the grams into pieces of the new version.
+    const piece = food.portions.find(p => p.isDefault)?.grams;
+    const qty = food.logAs === "unit" && sheet.food.logAs !== "unit" && piece
+      ? Math.max(1, Math.round(keep.grams / piece)) : keep.qty;
+    setSheet({ food, entry: sheet.entry, keep: { grams: keep.grams, qty } });
   }
 
   const run = (body: Record<string, unknown>) => start(async () => {
@@ -157,13 +172,17 @@ export function Logger({
 
       {sheet && (
         <AmountSheet
+          key={sheet.food.targetId}
           food={sheet.food} busy={busy}
-          initialGrams={sheet.entry?.grams} initialQty={sheet.entry?.qty} initialParts={sheet.entry?.parts}
+          initialGrams={sheet.keep ? (sheet.food.logAs === "unit" ? undefined : sheet.keep.grams) : sheet.entry?.grams}
+          initialQty={sheet.keep?.qty ?? sheet.entry?.qty} initialParts={sheet.entry?.parts}
+          onSwitch={(v, keep) => void switchTo(v, keep)}
           onCancel={() => setSheet(null)}
           onDelete={sheet.entry ? () => run({ op:"delete", id: sheet.entry!.id }) : undefined}
           onSubmit={v => run(
             sheet.entry
-              ? { op:"edit", id: sheet.entry.id, grams: v.grams, parts: v.parts ?? null }
+              ? { op:"edit", id: sheet.entry.id, grams: v.grams, parts: v.parts ?? null,
+                  ...(sheet.food.targetId !== sheet.entry.targetId ? { targetId: sheet.food.targetId } : {}) }
               : { op:"add", date, meal, targetType: sheet.food.targetType, targetId: sheet.food.targetId, ...v },
           )}
         />

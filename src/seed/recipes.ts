@@ -479,19 +479,32 @@ export const RECIPES: SeedRecipe[] = [
     items:[{ing:"paneer",g:250},{ing:"groundnut-oil",g:14,note:"air-fried batch — direct observation, NOT scaled"},{ing:"masala-mix",g:4}] },
 
   /* ── non-veg ────────────────────────────────────────────────── */
-  { id:"chicken-sukka", name:"Chicken sukka", nameMr:"चिकन सुक्का", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.75,
+  { id:"chicken-sukka", name:"Chicken sukka, boneless", nameMr:"चिकन सुक्का", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.75,
     items:[{ing:"chicken-curry-cut",g:700},{ing:"onion",g:120},{ing:"coconut-fresh",g:60},
            {ing:"groundnut-oil",g:10},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
     notes:"Dry preparation — cooks down hard, hence the 0.75 yield" },
+
+  { id:"chicken-sukka-bone", name:"Chicken sukka, with bone", nameMr:"चिकन सुक्का", meals:["lunch","dinner"], method:"pan_fry",
+    yieldFactor:0.79, logAs:"unit", pieces:12, pieceLabel:"1 piece with masala",
+    items:[{ing:"chicken-curry-cut-bone",g:700,note:"≈ 500 g meat + 200 g bone"},{ing:"onion",g:120},{ing:"coconut-fresh",g:60},
+           {ing:"groundnut-oil",g:10},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
+    notes:"Same pot as the boneless sukka, cooked with curry-cut pieces on the bone. Weigh or count it WITH the bones: the bones are in the weight but carry no calories, so 100 g of this is less meat than 100 g boneless. The bone loses no water, so the pot keeps more of its weight (0.79 against 0.75). 700 g raw ≈ 12 pieces, ≈ 60 g each cooked with their masala." },
 
   { id:"chicken-bhaji", name:"Chicken bhaji", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.92,
     items:[{ing:"chicken-curry-cut",g:700},{ing:"onion",g:150},{ing:"tomato",g:120},
            {ing:"groundnut-oil",g:15},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
     notes:"Gravy preparation — holds its water" },
 
-  { id:"mutton-sukka", name:"Mutton sukka", meals:["dinner"], method:"pressure_cook", yieldFactor:0.75,
+  { id:"mutton-sukka", name:"Mutton sukka, with bone", meals:["dinner"], method:"pressure_cook", yieldFactor:0.75,
+    logAs:"unit", pieces:16, pieceLabel:"1 piece with masala",
     items:[{ing:"mutton",g:700},{ing:"onion",g:120},{ing:"coconut-fresh",g:60},
-           {ing:"groundnut-oil",g:15},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}] },
+           {ing:"groundnut-oil",g:15},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
+    notes:"Curry-cut goat on the bone. Weigh or count it WITH the bones: they're in the weight but carry no calories. 700 g raw ≈ 16 pieces, ≈ 45 g each cooked with their masala." },
+
+  { id:"mutton-sukka-boneless", name:"Mutton sukka, boneless", meals:["dinner"], method:"pressure_cook", yieldFactor:0.68,
+    items:[{ing:"mutton-boneless",g:500,note:"the meat in 700 g bone-in"},{ing:"onion",g:120},{ing:"coconut-fresh",g:60},
+           {ing:"groundnut-oil",g:15},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
+    notes:"Boneless goat, same masala as the bone-in pot. Without bones to hold weight, the pot cooks down further (0.68 against 0.75)." },
 
   { id:"mutton-bhaji", name:"Mutton bhaji", meals:["dinner"], method:"pressure_cook", yieldFactor:0.92,
     items:[{ing:"mutton",g:700},{ing:"onion",g:150},{ing:"tomato",g:120},
