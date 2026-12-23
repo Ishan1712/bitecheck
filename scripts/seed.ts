@@ -10,7 +10,15 @@
  * snapshot either way, but the corrections themselves would be gone. */
 import { openDb } from "./db";
 import { ingredients, recipes, recipeItems, portions, profile, exercises } from "../src/db/schema";
-import { count, and, eq } from "drizzle-orm";
+import { count, and, eq, sql, type Column } from "drizzle-orm";
+
+/** The value an upsert tried to insert, for ON CONFLICT DO UPDATE. */
+const excluded = (c: Column) => sql.raw(`excluded."${c.name}"`);
+function chunks<T>(rows: T[], n = 400): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n));
+  return out;
+}
 import { INGREDIENTS } from "../src/seed/ingredients";
 import { RECIPES as HOME_RECIPES } from "../src/seed/recipes";
 import { STREET } from "../src/seed/street";
@@ -173,12 +181,12 @@ To replace everything:                          npm run db:seed -- --force`);
       const before = new Set((await tx.select({ id: ingredients.id }).from(ingredients)).map(r => r.id));
       // Ingredients have no editor either — the seed is their only source, so
       // corrected and newly added nutrients (fibre … iron) are brought up to date.
-      for (const row of ingRows) {
-        const set = Object.fromEntries(NUTRIENTS.map(k => [k, row[k] ?? 0]));
-        await tx.insert(ingredients).values(row).onConflictDoUpdate({
-          target: ingredients.id, set: { ...set, name: row.name, source: row.source, notes: row.notes ?? null },
-        });
-      }
+      // Batched: one row at a time is thousands of round trips, and over the
+      // internet the long transaction got its connection reset before it ended.
+      const ingSet = Object.fromEntries([...NUTRIENTS, "name", "source", "notes"]
+        .map(k => [k, excluded(ingredients[k as keyof typeof ingredients.$inferSelect] as Column)]));
+      for (const rows of chunks(ingRows))
+        await tx.insert(ingredients).values(rows).onConflictDoUpdate({ target: ingredients.id, set: ingSet });
       n.ingredients = ingRows.filter(r => !before.has(r.id)).length;
       const created = new Set((await tx.insert(recipes).values(recRows).onConflictDoNothing()
         .returning({ id: recipes.id })).map(r => r.id));
@@ -194,9 +202,10 @@ To replace everything:                          npm run db:seed -- --force`);
       // Portions have no editor in the app, so the seed is their only source:
       // new ones are added and corrected weights (e.g. dragon fruit 200 → 285 g)
       // are updated. Past food_log entries keep their snapshot either way.
-      for (const p of porRows) {
-        const r = await tx.insert(portions).values(p).onConflictDoUpdate({
-          target: portions.id, set: { label: p.label, grams: p.grams, isDefault: p.isDefault, errorBand: p.errorBand },
+      for (const rows of chunks(porRows)) {
+        const r = await tx.insert(portions).values(rows).onConflictDoUpdate({
+          target: portions.id, set: { label: excluded(portions.label), grams: excluded(portions.grams),
+            isDefault: excluded(portions.isDefault), errorBand: excluded(portions.errorBand) },
         }).returning({ id: portions.id });
         n.portions += r.length;
       }
