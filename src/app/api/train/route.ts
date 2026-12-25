@@ -9,6 +9,7 @@ import { inferSessionMet, isBodyweight, type LoggedExercise } from "@/lib/effort
 import { restingKcal, metKcalNet } from "@/lib/nutrition";
 import { revalidatePath } from "next/cache";
 import { today } from "@/lib/date";
+import { cleanBands, bandsKg, joinBands, parseBands } from "@/lib/bands";
 
 /* Same JSON-over-POST shape as /api/log so the offline queue can replay
    training entries exactly the same way. */
@@ -23,7 +24,9 @@ type Body =
   | { op:"session-edit"; id:string; minutes:number; met?:number; speedKmh?:number; gradePct?:number; date?:string;
       stepsInside?:number|null }
   | { op:"sets"; clientId?:string; sessionId:string; exerciseId:string;
-      sets?:{ reps:number; loadKg:number }[];
+      /** bands: the resistance bands held together for that set (lib/bands.ts);
+       *  the set's load is then their summed rating, whatever loadKg says. */
+      sets?:{ reps:number; loadKg:number; bands?:string[]|null }[];
       /** Adding from the library: start from last time's sets, if any. */
       prefill?:boolean }
   | { op:"steps"; date:string; steps:number }
@@ -165,8 +168,8 @@ async function delSession(b: Extract<Body,{op:"session-delete"}>) {
 }
 
 async function sets(b: Extract<Body,{op:"sets"}>) {
-  if (!(await db.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, b.exerciseId))).length)
-    throw new Error("That exercise isn't in the library.");
+  const [ex] = await db.select({ id: exercises.id, equipment: exercises.equipment }).from(exercises).where(eq(exercises.id, b.exerciseId));
+  if (!ex) throw new Error("That exercise isn't in the library.");
   if (b.prefill) {
     // Never overwrite sets already logged for this exercise in this session.
     const have = await db.select({ id: exerciseLog.id }).from(exerciseLog)
@@ -177,21 +180,29 @@ async function sets(b: Extract<Body,{op:"sets"}>) {
     const last = await lastSetsFor(b.exerciseId, sess.date);
     // First time: a typical 3 × 10 to edit, so the session's effort estimate
     // isn't dragged down by a lone placeholder set.
-    b.sets = last ? last.sets.map(x => ({ reps: x.reps, loadKg: x.loadKg }))
-                  : [{ reps: 10, loadKg: 10 }, { reps: 10, loadKg: 10 }, { reps: 10, loadKg: 10 }];
+    b.sets = last ? last.sets.map(x => ({ reps: x.reps, loadKg: x.loadKg, bands: parseBands(x.bands) }))
+      : ex.equipment === "bands"
+        ? Array.from({ length: 3 }, () => ({ reps: 12, loadKg: 0, bands: ["red"] }))
+        : [{ reps: 10, loadKg: 10 }, { reps: 10, loadKg: 10 }, { reps: 10, loadKg: 10 }];
   }
   const sets = b.sets ?? [];
   if (!sets.length) throw new Error("Add at least one set.");
   if (sets.some(s => !(s.reps > 0))) throw new Error("Every set needs at least one rep.");
+  const rows = sets.map(s => {
+    if (s.bands == null) return { reps: s.reps, loadKg: s.loadKg ?? 0, bands: null };
+    const bs = cleanBands(s.bands);
+    if (!bs.length) throw new Error("Pick the band (or bands) you used for every set.");
+    return { reps: s.reps, loadKg: bandsKg(bs), bands: joinBands(bs) };
+  });
   // Replace this exercise's sets wholesale — simpler than diffing, and the
   // logger always submits the full list. One transaction, so a failure
   // can never leave the exercise with its old sets deleted and no new ones.
   await db.transaction(async tx => {
     await tx.delete(exerciseLog)
       .where(and(eq(exerciseLog.sessionId, b.sessionId), eq(exerciseLog.exerciseId, b.exerciseId)));
-    await tx.insert(exerciseLog).values(sets.map((s, i) => ({
+    await tx.insert(exerciseLog).values(rows.map((s, i) => ({
       id: `${b.sessionId}:${b.exerciseId}:${i}`, sessionId: b.sessionId,
-      exerciseId: b.exerciseId, setNo: i + 1, reps: s.reps, loadKg: s.loadKg ?? 0,
+      exerciseId: b.exerciseId, setNo: i + 1, reps: s.reps, loadKg: s.loadKg, bands: s.bands,
     })));
   });
   return { ok: true, n: sets.length, ...(await recomputeLifting(b.sessionId)) };
@@ -288,7 +299,7 @@ async function planStart(b: Extract<Body,{op:"plan-start"}>) {
     const last = await lastSetsFor(l.exerciseId, b.date);
     const planned = Array.from({ length: l.sets }, (_, i) => {
       const prev = last?.sets[Math.min(i, last.sets.length - 1)];
-      return prev ? { reps: prev.reps, loadKg: prev.loadKg } : { reps: l.repsLo, loadKg: 0 };
+      return prev ? { reps: prev.reps, loadKg: prev.loadKg, bands: parseBands(prev.bands) } : { reps: l.repsLo, loadKg: 0 };
     });
     await sets({ op: "sets", sessionId, exerciseId: l.exerciseId, sets: planned });
     added++;

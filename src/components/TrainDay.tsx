@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { SessionForm, effortLabel, cyclingLabel, CRICKET_MINUTES, type TreadmillPreset, type EditableSession } from "./SessionForm";
 import { SetLogger, type SetV } from "./SetLogger";
+import { bandsLabel, bandsLb } from "@/lib/bands";
 import { muscleShort } from "@/lib/muscles";
 import { ExerciseThumb } from "./ExerciseViewer";
 
@@ -11,7 +12,7 @@ export type SessionView = {
   id: string; kind: string; minutes: number; intensityMet: number;
   speedKmh: number | null; gradePct: number | null; kcalNet: number; kcalGross: number | null;
   metDerived: boolean; steps: number | null;
-  exercises: { exerciseId: string; name: string; muscle: string | null; image: string | null; sets: SetV[]; last: { date: string; sets: SetV[] } | null }[];
+  exercises: { exerciseId: string; name: string; muscle: string | null; image: string | null; band?: boolean; sets: SetV[]; last: { date: string; sets: SetV[] } | null }[];
 };
 
 const TITLE: Record<string, string> = { lifting: "Weights", treadmill: "Treadmill", cricket: "Cricket", cycling: "Indoor cycling", cardio: "Cardio", other: "Other" };
@@ -108,7 +109,7 @@ export function TrainDay({ date, sessions, presets, playsCricket }: {
             <div className="flex flex-col gap-1.5">
               {s.exercises.map(e => openEx === `${s.id}:${e.exerciseId}` ? (
                 <SetLogger key={e.exerciseId} sessionId={s.id} exerciseId={e.exerciseId} name={e.name}
-                  initial={e.sets} last={e.last} onDone={() => setOpenEx(null)} />
+                  initial={e.sets} last={e.last} band={e.band} onDone={() => setOpenEx(null)} />
               ) : (
                 <div key={e.exerciseId} className="flex items-center gap-2.5 rounded-lg bg-surface-2 py-1.5 pl-1.5 pr-3">
                 <ExerciseThumb exerciseId={e.exerciseId} name={e.name} src={e.image} size="size-11" />
@@ -152,13 +153,15 @@ export function TrainDay({ date, sessions, presets, playsCricket }: {
   );
 }
 
-/** "3 × 8 @ 60 kg" when every set matches, otherwise each set. */
+/** "3 × 8 @ 60 kg" when every set matches, otherwise each set. Band sets
+ *  read "3 × 12 · Red + Black · 50 lb". */
 function summarise(sets: SetV[]) {
   if (!sets.length) return "tap to log sets";
-  const same = sets.every(x => x.reps === sets[0].reps && x.loadKg === sets[0].loadKg);
-  return same
-    ? `${sets.length} × ${sets[0].reps} @ ${sets[0].loadKg} kg`
-    : sets.map(x => `${x.reps}×${x.loadKg}`).join(" · ");
+  const load = (s: SetV) => s.bands?.length ? bandsLabel(s.bands) : `${s.loadKg} kg`;
+  const f = sets[0];
+  if (sets.every(s => s.reps === f.reps && load(s) === load(f)))
+    return f.bands?.length ? `${sets.length} × ${f.reps} · ${load(f)}` : `${sets.length} × ${f.reps} @ ${f.loadKg} kg`;
+  return sets.map(s => s.bands?.length ? `${s.reps}×${bandsLb(s.bands)} lb` : `${s.reps}×${s.loadKg}`).join(" · ");
 }
 
 function SessionActions({ id, onEdit }: { id: string; onEdit: () => void }) {

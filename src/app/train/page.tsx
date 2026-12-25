@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { sessionsFor, setsFor, exerciseById, lastSetsFor, balanceFor, trainingDaysThisWeek, getProfile, recentTreadmill } from "@/lib/train";
 import { treadmillSteps } from "@/lib/nutrition";
 import { exerciseImg } from "@/lib/format";
+import { parseBands } from "@/lib/bands";
 import { today, shiftDate, prettyDate } from "@/lib/date";
 import { TrainDay, type SessionView } from "@/components/TrainDay";
 import { EnergyBalance } from "@/components/EnergyBalance";
@@ -38,8 +39,9 @@ export default async function TrainPage({ searchParams }: { searchParams: Promis
           exerciseId, name: ex?.name ?? exerciseId,
           muscle: (JSON.parse(ex?.primaryMuscles ?? "[]") as string[])[0] ?? null,
           image: exerciseImg(ex?.imageStart),
-          sets: sets.map(x => ({ reps: x.reps, loadKg: x.loadKg })),
-          last: prev && { date: prev.date, sets: prev.sets.map(x => ({ reps: x.reps, loadKg: x.loadKg })) },
+          band: ex?.equipment === "bands",
+          sets: sets.map(x => ({ reps: x.reps, loadKg: x.loadKg, bands: parseBands(x.bands) })),
+          last: prev && { date: prev.date, sets: prev.sets.map(x => ({ reps: x.reps, loadKg: x.loadKg, bands: parseBands(x.bands) })) },
         };
       })),
     };

@@ -174,6 +174,9 @@ export const exerciseLog = pgTable("exercise_log", {
   setNo:       integer("set_no").notNull(),
   reps:        integer("reps").notNull(),
   loadKg:      real("load_kg").default(0).notNull(),
+  /** Resistance bands held for this set, "red,black" (lib/bands.ts); loadKg
+   *  is then their summed rating. null for weights and machines. */
+  bands:       text("bands"),
 }, (t) => [index("exercise_log_session_idx").on(t.sessionId)]);
 
 /* ────────────────────────────────────────────────────────────────

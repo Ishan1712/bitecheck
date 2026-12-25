@@ -11,6 +11,7 @@
  */
 import { openDb } from "./db";
 import { exercises } from "../src/db/schema";
+import { BAND_EXERCISES } from "../src/seed/band-exercises";
 import { mkdir, writeFile, rm, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -94,6 +95,10 @@ async function main() {
       imageStart:null, imageEnd:null,
     });
   }
+
+  // Our own resistance-band moves (src/seed/band-exercises.ts) live in the
+  // same table, so a re-import must put them back.
+  for (const e of BAND_EXERCISES) if (!seen.has(e.id)) rows.push(e);
 
   // exercise_log keeps plain exercise ids (no foreign key), so replacing the
   // library never touches logged sets. One transaction, inserted in chunks.

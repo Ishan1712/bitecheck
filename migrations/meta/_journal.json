@@ -64,6 +64,13 @@
       "when": 1798185498047,
       "tag": "0008_plan_sleep",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798190977846,
+      "tag": "0009_exercise_bands",
+      "breakpoints": true
     }
   ]
 }

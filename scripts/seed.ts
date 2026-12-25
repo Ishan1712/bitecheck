@@ -24,6 +24,7 @@ import { RECIPES as HOME_RECIPES } from "../src/seed/recipes";
 import { STREET } from "../src/seed/street";
 const RECIPES = [...HOME_RECIPES, ...STREET];
 import { PORTIONS, OUTSIDE } from "../src/seed/portions";
+import { BAND_EXERCISES } from "../src/seed/band-exercises";
 import { loadChains } from "../src/seed/chains";
 import { recipePer100, round, macrosOf, NUTRIENTS, type Macros } from "../src/lib/nutrition";
 
@@ -213,6 +214,8 @@ To replace everything:                          npm run db:seed -- --force`);
     console.log(`  added: ${n.ingredients} ingredients · ${n.recipes} recipes · ${n.items} recipe items`);
     console.log(`  portions: ${n.portions} added or brought up to date`);
     console.log("  ingredient nutrients brought up to date; recipes, profile and logs untouched");
+    const [{ n: exN }] = await db.select({ n: count() }).from(exercises);
+    if (exN) await upsertBandMoves(db);
     await close();
     return;
   }
@@ -244,11 +247,22 @@ To replace everything:                          npm run db:seed -- --force`);
   console.log(exN
     ? `  exercises     ${exN} left untouched`
     : `  exercises     0 — run: npm run db:exercises`);
+  if (exN) await upsertBandMoves(db);
 
   console.log("\nPer-100 g profiles — computed, not typed in:\n");
   report.forEach(l => console.log(l));
   await close();
   console.log("\nDone.");
+}
+
+/** Our own resistance-band moves (src/seed/band-exercises.ts), upserted by id
+ *  in every seed mode. Only once the library is imported — before that, the
+ *  exercise table is empty on purpose and db:exercises brings them in. */
+async function upsertBandMoves(db: Awaited<ReturnType<typeof openDb>>["db"]) {
+  const keys = ["name","equipment","force","mechanic","level","primaryMuscles","secondaryMuscles","instructions","imageStart","imageEnd"] as const;
+  await db.insert(exercises).values(BAND_EXERCISES).onConflictDoUpdate({ target: exercises.id,
+    set: Object.fromEntries(keys.map(k => [k, excluded(exercises[k])])) });
+  console.log(`  band moves    ${BAND_EXERCISES.length} added or brought up to date`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
