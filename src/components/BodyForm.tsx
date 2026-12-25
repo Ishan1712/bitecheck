@@ -2,8 +2,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { bodyFatFor } from "@/lib/nutrition";
+import { TAPE, type TapeKey, type Tape } from "@/lib/tape";
 
-type Row = { weightKg: number | null; waistIn: number | null; neckIn: number | null; hipIn: number | null; notes: string | null };
+type Row = { weightKg: number | null; waistIn: number | null; neckIn: number | null; hipIn: number | null; notes: string | null } & Tape;
 
 /** Weight, waist and neck for one day. Any subset is fine: waist is the
  *  better fat signal for a weekly weigher, because it barely moves with water. */
@@ -16,6 +17,9 @@ export function BodyForm({ date, row, heightCm, sex }: {
   const [waist, setWaist] = useState(row?.waistIn?.toString() ?? "");
   const [neck, setNeck] = useState(row?.neckIn?.toString() ?? "");
   const [notes, setNotes] = useState(row?.notes ?? "");
+  const [tape, setTape] = useState<Record<TapeKey, string>>(() =>
+    Object.fromEntries(TAPE.map(t => [t.key, row?.[t.key]?.toString() ?? ""])) as Record<TapeKey, string>);
+  const tapeCount = TAPE.filter(t => tape[t.key].trim() !== "").length;
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, start] = useTransition();
   const router = useRouter();
@@ -26,8 +30,9 @@ export function BodyForm({ date, row, heightCm, sex }: {
   const save = () => start(async () => {
     setMsg(null);
     const body = { op: "body", date, weightKg: num(kg), waistIn: num(waist), neckIn: num(neck),
-                   hipIn: female ? num(hip) : null, notes };
-    if (body.weightKg == null && body.waistIn == null && body.neckIn == null && body.hipIn == null) {
+                   hipIn: female ? num(hip) : null, notes,
+                   ...Object.fromEntries(TAPE.map(t => [t.key, num(tape[t.key])])) };
+    if (body.weightKg == null && body.waistIn == null && body.neckIn == null && body.hipIn == null && tapeCount === 0) {
       setMsg({ ok: false, text: "Enter at least one measurement." }); return;
     }
     try {
@@ -68,6 +73,23 @@ export function BodyForm({ date, row, heightCm, sex }: {
           </label>
         )}
       </div>
+      <details open={tapeCount > 0} className="rounded-lg border border-rule px-3 py-2">
+        <summary className="cursor-pointer text-[13px] text-ink-2">
+          Tape measurements{tapeCount > 0 ? ` · ${tapeCount} of ${TAPE.length}` : " — chest, shoulder, arms, legs"}
+        </summary>
+        <div className="mt-2.5 grid grid-cols-4 gap-2.5">
+          {TAPE.map(t => (
+            <label key={t.key} className="flex flex-col gap-1" title={t.how}>
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{t.label} · in</span>
+              <input inputMode="decimal" value={tape[t.key]} placeholder="—"
+                onChange={e => setTape(v => ({ ...v, [t.key]: e.target.value }))} className={field} />
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-ink-3">
+          Right side, same spot each time, every 2–4 weeks. {TAPE.map(t => `${t.label}: ${t.how}`).join(". ")}.
+        </p>
+      </details>
       <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Note (optional) — e.g. after a salty dinner"
         className="rounded-lg border border-rule bg-ground px-3 py-2 text-[13.5px]" />
       <div className="flex items-center gap-3">

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { foodLog, bodyLog } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { foodLog, bodyLog, planMeals, sleepLog } from "@/db/schema";
+import { eq, and, asc, sql } from "drizzle-orm";
+import { sleepMinutes, guessKind, MAX_SLEEP_MIN, type SleepKind } from "@/lib/sleep";
 import { resolveFood, amountFor, amountForParts, type Meal } from "@/lib/food";
 import type { PartAmount } from "@/lib/builds";
 import { areVariants } from "@/lib/variants";
@@ -28,7 +29,11 @@ type EditBody   = {
 };
 type DeleteBody = { op: "delete"; id: string };
 type WaterBody  = { op: "water"; date: string; deltaMl: number };
-type Body = AddBody | EditBody | DeleteBody | WaterBody;
+/** Log one meal of your plan (Diet plan page) — every item, in one go. */
+type PlanMealBody = { op: "plan-meal"; clientId?: string; date: string; day: number; meal: Meal };
+type SleepBody  = { op: "sleep"; clientId?: string; date: string; startAt: string; endAt: string; kind?: SleepKind };
+type SleepDeleteBody = { op: "sleep-delete"; id: string };
+type Body = AddBody | EditBody | DeleteBody | WaterBody | PlanMealBody | SleepBody | SleepDeleteBody;
 
 export async function POST(req: Request) {
   let body: Body;
@@ -41,12 +46,16 @@ export async function POST(req: Request) {
       case "edit":   return NextResponse.json(await edit(body));
       case "delete": return NextResponse.json(await del(body));
       case "water":  return NextResponse.json(await water(body));
+      case "plan-meal":    return NextResponse.json(await planMeal(body));
+      case "sleep":        return NextResponse.json(await sleep(body));
+      case "sleep-delete": return NextResponse.json(await sleepDelete(body));
       default:       return NextResponse.json({ error: "Unknown op." }, { status: 400 });
     }
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });
   } finally {
     revalidatePath("/");
+    revalidatePath("/diet");
   }
 }
 
@@ -140,4 +149,35 @@ async function water(b: WaterBody) {
     })
     .returning({ waterMl: bodyLog.waterMl });
   return { ok: true, waterMl: row.waterMl };
+}
+
+async function planMeal(b: PlanMealBody) {
+  const items = await db.select().from(planMeals)
+    .where(and(eq(planMeals.day, b.day), eq(planMeals.meal, b.meal))).orderBy(asc(planMeals.pos));
+  if (!items.length) throw new Error("That meal isn't in your plan.");
+  const base = b.clientId ?? crypto.randomUUID();
+  // Replayed from the offline queue? The ids are derived from the clientId,
+  // so a second replay writes nothing.
+  const out = [];
+  for (const [i, it] of items.entries()) {
+    out.push(await add({ op: "add", clientId: `${base}:${i}`, date: b.date, meal: b.meal,
+      targetType: it.targetType, targetId: it.targetId, grams: it.grams }));
+  }
+  return { ok: true, n: out.length, kcal: Math.round(out.reduce((s, r) => s + ("kcal" in r ? r.kcal ?? 0 : 0), 0)) };
+}
+
+async function sleep(b: SleepBody) {
+  const minutes = sleepMinutes(b.startAt, b.endAt);
+  if (minutes == null) throw new Error("Enter both times as hh:mm, and not the same time.");
+  if (minutes > MAX_SLEEP_MIN) throw new Error("That's more than 16 hours — check am/pm.");
+  const kind: SleepKind = b.kind === "night" || b.kind === "nap" ? b.kind : guessKind(b.startAt);
+  const id = b.clientId ?? crypto.randomUUID();
+  await db.insert(sleepLog).values({ id, date: b.date, startAt: b.startAt.trim(), endAt: b.endAt.trim(),
+    minutes, kind, createdAt: new Date() }).onConflictDoNothing();
+  return { ok: true, id, minutes, kind };
+}
+
+async function sleepDelete(b: SleepDeleteBody) {
+  await db.delete(sleepLog).where(eq(sleepLog.id, b.id));
+  return { ok: true };
 }

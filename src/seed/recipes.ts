@@ -480,8 +480,8 @@ export const RECIPES: SeedRecipe[] = [
 
   /* ── non-veg ────────────────────────────────────────────────── */
   { id:"chicken-sukka", name:"Chicken sukka, boneless", nameMr:"चिकन सुक्का", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.75,
-    items:[{ing:"chicken-curry-cut",g:700},{ing:"onion",g:120},{ing:"coconut-fresh",g:60},
-           {ing:"groundnut-oil",g:10},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
+    items:[{ing:"chicken-breast",g:700,note:"boneless, mainly breast — as answered 2026-12-25"},{ing:"onion",g:120},{ing:"coconut-fresh",g:60,note:"fresh grated (ole khobre), ~2 tbsp per 250 g chicken — as answered"},
+           {ing:"groundnut-oil",g:12.6,note:"1 tsp per 250 g chicken — as answered 2026-12-25"},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
     notes:"Dry preparation — cooks down hard, hence the 0.75 yield" },
 
   { id:"chicken-sukka-bone", name:"Chicken sukka, with bone", nameMr:"चिकन सुक्का", meals:["lunch","dinner"], method:"pan_fry",

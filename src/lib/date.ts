@@ -46,3 +46,7 @@ export function weekStart(iso: string): string {
   const dow = new Date(parse(iso)).getUTCDay();     // 0 = Sunday
   return shiftDate(iso, -((dow + 6) % 7));
 }
+
+/** 1 = Monday … 7 = Sunday, for a YYYY-MM-DD date. */
+export const weekdayOf = (iso: string) => ((new Date(parse(iso)).getUTCDay() + 6) % 7) + 1;
+export const WEEKDAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] as const;

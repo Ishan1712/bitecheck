@@ -185,6 +185,15 @@ export const bodyLog = pgTable("body_log", {
   waistIn:     real("waist_in"),
   neckIn:      real("neck_in"),
   hipIn:       real("hip_in"),                  // women only — the female Navy equation needs it
+  /* Tape measurements (lib/tape.ts), inches, one side. */
+  chestIn:     real("chest_in"),
+  shouldersIn: real("shoulders_in"),              // all round both shoulders
+  shoulderIn:  real("shoulder_in"),               // around the upper arm over the deltoid
+  bicepsIn:    real("biceps_in"),                 // flexed
+  forearmIn:   real("forearm_in"),                // flexed
+  wristIn:     real("wrist_in"),
+  thighIn:     real("thigh_in"),
+  calfIn:      real("calf_in"),
   steps:       integer("steps"),
   bodyfatPct:  real("bodyfat_pct"),             // derived, US Navy
   waterMl:     integer("water_ml").default(0).notNull(),
@@ -264,3 +273,62 @@ export const containers = pgTable("containers", {
   shape:     text("shape", { enum: ["chai","cup","mug","tumbler","glass","katori","bottle"] }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 });
+
+/* ────────────────────────────────────────────────────────────────
+   YOUR PLAN — the week you mean to eat and train. Days are 1 (Monday)
+   to 7 (Sunday). The plan itself is personal, so it lives only in the
+   database (scripts/load-plan.ts loads it from a JSON file kept outside
+   the repo); the code just shows it. Totals are never stored: each item
+   is resolved against the current recipe, like a log entry would be.
+   ──────────────────────────────────────────────────────────────── */
+export const planDays = pgTable("plan_days", {
+  day:    integer("day").primaryKey(),
+  title:  text("title").notNull(),                    // "Push A", "Cricket or rest"
+  kind:   text("kind", { enum: ["lifting","cricket","rest"] }).notNull(),
+  /** Minutes of weights the session is planned for (logged when started). */
+  minutes: integer("minutes"),
+  cardio: text("cardio"),                             // "Incline walk 5 km/h, 12–15 %, 30 min"
+  notes:  text("notes"),
+});
+
+export const planMeals = pgTable("plan_meals", {
+  id:         text("id").primaryKey(),
+  day:        integer("day").notNull(),
+  meal:       text("meal", { enum: ["breakfast","lunch","dinner","snack"] }).notNull(),
+  pos:        integer("pos").notNull(),
+  targetType: text("target_type", { enum: ["ingredient","recipe"] }).notNull(),
+  targetId:   text("target_id").notNull(),
+  grams:      real("grams").notNull(),
+  /** How to measure it without a scale — "2 chapatis", "1 cup". */
+  amount:     text("amount"),
+}, (t) => [index("plan_meals_day_idx").on(t.day)]);
+
+export const planLifts = pgTable("plan_lifts", {
+  id:         text("id").primaryKey(),
+  day:        integer("day").notNull(),
+  pos:        integer("pos").notNull(),
+  exerciseId: text("exercise_id").notNull(),
+  sets:       integer("sets").notNull(),
+  repsLo:     integer("reps_lo").notNull(),
+  repsHi:     integer("reps_hi").notNull(),
+  /** Same letter = superset: one set of each back to back, then rest. */
+  superset:   text("superset"),
+  /** Form cue, or what to do instead when the machine is taken. */
+  note:       text("note"),
+}, (t) => [index("plan_lifts_day_idx").on(t.day)]);
+
+/* ────────────────────────────────────────────────────────────────
+   SLEEP. You type when you fell asleep and when you woke up; the
+   length is worked out (across midnight too). Each sleep belongs to
+   the day you woke up on, so a night and an afternoon nap can both
+   sit on the same day.
+   ──────────────────────────────────────────────────────────────── */
+export const sleepLog = pgTable("sleep_log", {
+  id:        text("id").primaryKey(),
+  date:      text("date").notNull(),                  // the day you woke up
+  startAt:   text("start_at").notNull(),              // "23:40"
+  endAt:     text("end_at").notNull(),                // "07:10"
+  minutes:   integer("minutes").notNull(),
+  kind:      text("kind", { enum: ["night","nap"] }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, (t) => [index("sleep_log_date_idx").on(t.date)]);

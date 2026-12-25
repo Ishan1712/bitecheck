@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { TAPE, type Tape } from "@/lib/tape";
 import { db } from "@/db";
-import { workoutSessions, exerciseLog, bodyLog, exercises } from "@/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { workoutSessions, exerciseLog, bodyLog, exercises, planDays, planLifts } from "@/db/schema";
+import { eq, and, asc, inArray } from "drizzle-orm";
 import { kcalForSession, weightOn, getProfile, lastSetsFor } from "@/lib/train";
 import { bodyFatFor } from "@/lib/nutrition";
 import { inferSessionMet, isBodyweight, type LoggedExercise } from "@/lib/effort";
@@ -26,8 +27,10 @@ type Body =
       /** Adding from the library: start from last time's sets, if any. */
       prefill?:boolean }
   | { op:"steps"; date:string; steps:number }
-  | { op:"body"; date:string; weightKg?:number|null; waistIn?:number|null; neckIn?:number|null; hipIn?:number|null; notes?:string|null }
-  | { op:"body-delete"; date:string };
+  | ({ op:"body"; date:string; weightKg?:number|null; waistIn?:number|null; neckIn?:number|null; hipIn?:number|null; notes?:string|null } & Tape)
+  | { op:"body-delete"; date:string }
+  /** Workout plan page: start that day's session with every planned exercise in it. */
+  | { op:"plan-start"; clientId?:string; date:string; day:number };
 
 export async function POST(req: Request) {
   let b: Body;
@@ -43,12 +46,13 @@ export async function POST(req: Request) {
       case "steps":          return NextResponse.json(await steps(b));
       case "body":           return NextResponse.json(await body(b));
       case "body-delete":    return NextResponse.json(await bodyDelete(b));
+      case "plan-start":     return NextResponse.json(await planStart(b));
       default:               return NextResponse.json({ error: "Unknown op." }, { status: 400 });
     }
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });
   } finally {
-    revalidatePath("/"); revalidatePath("/train"); revalidatePath("/body"); revalidatePath("/trends"); revalidatePath("/profile");
+    revalidatePath("/"); revalidatePath("/train"); revalidatePath("/body"); revalidatePath("/trends"); revalidatePath("/profile"); revalidatePath("/workout");
   }
 }
 
@@ -243,12 +247,14 @@ async function body(b: Extract<Body,{op:"body"}>) {
   inRange(b.waistIn, 20, 70, "Waist (in)");
   inRange(b.neckIn, 9, 25, "Neck (in)");
   inRange(b.hipIn, 25, 70, "Hip (in)");
+  for (const t of TAPE) inRange(b[t.key], t.lo, t.hi, `${t.label} (in)`);
   if (b.waistIn != null && b.neckIn != null && b.waistIn <= b.neckIn)
     throw new Error("Waist must be larger than neck for the US Navy formula.");
 
   await upsertBody(b.date, {
     weightKg: b.weightKg ?? null, waistIn: b.waistIn ?? null, neckIn: b.neckIn ?? null,
     hipIn: b.hipIn ?? null, notes: b.notes?.trim() || null,
+    ...Object.fromEntries(TAPE.map(t => [t.key, b[t.key] ?? null])),
   });
 
   // Re-derive body fat from whatever the day now holds (old + new values).
@@ -260,10 +266,41 @@ async function body(b: Extract<Body,{op:"body"}>) {
   return { ok: true, bodyfatPct: bf };
 }
 
+/** Today's lifting session (or a new one) with the plan's exercises in it.
+ *  Each exercise starts from last time's sets — you only change what moved —
+ *  or, the first time, the plan's sets at the bottom of the rep range.
+ *  Exercises already logged today are left alone, so tapping twice is safe. */
+async function planStart(b: Extract<Body,{op:"plan-start"}>) {
+  const [d] = await db.select().from(planDays).where(eq(planDays.day, b.day));
+  const lifts = await db.select().from(planLifts).where(eq(planLifts.day, b.day)).orderBy(asc(planLifts.pos));
+  if (!d || !lifts.length) throw new Error("That day has no weights in your plan.");
+
+  const [open] = await db.select({ id: workoutSessions.id }).from(workoutSessions)
+    .where(and(eq(workoutSessions.date, b.date), eq(workoutSessions.kind, "lifting")));
+  const sessionId = open?.id ?? (await session({ op: "session", clientId: b.clientId, date: b.date,
+    kind: "lifting", minutes: d.minutes ?? 45, notes: `Plan: ${d.title}` })).id;
+
+  let added = 0;
+  for (const l of lifts) {
+    const have = await db.select({ id: exerciseLog.id }).from(exerciseLog)
+      .where(and(eq(exerciseLog.sessionId, sessionId), eq(exerciseLog.exerciseId, l.exerciseId)));
+    if (have.length) continue;
+    const last = await lastSetsFor(l.exerciseId, b.date);
+    const planned = Array.from({ length: l.sets }, (_, i) => {
+      const prev = last?.sets[Math.min(i, last.sets.length - 1)];
+      return prev ? { reps: prev.reps, loadKg: prev.loadKg } : { reps: l.repsLo, loadKg: 0 };
+    });
+    await sets({ op: "sets", sessionId, exerciseId: l.exerciseId, sets: planned });
+    added++;
+  }
+  return { ok: true, sessionId, added };
+}
+
 /** Clears the measurements for a day; steps and water on that day stay. */
 async function bodyDelete(b: Extract<Body,{op:"body-delete"}>) {
   await db.update(bodyLog)
-    .set({ weightKg: null, waistIn: null, neckIn: null, hipIn: null, bodyfatPct: null })
+    .set({ weightKg: null, waistIn: null, neckIn: null, hipIn: null, bodyfatPct: null,
+           ...Object.fromEntries(TAPE.map(t => [t.key, null])) })
     .where(eq(bodyLog.date, b.date));
   return { ok: true };
 }

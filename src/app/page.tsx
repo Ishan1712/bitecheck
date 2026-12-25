@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { NotToday } from "@/components/NotToday";
 import { db } from "@/db";
-import { bodyLog } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { bodyLog, sleepLog, planDays } from "@/db/schema";
+import { eq, and, gte, lte, lt, desc, isNotNull, asc } from "drizzle-orm";
 import { entriesFor, sumEntries, quickAdd, searchFoods, resolveFood, MEALS, type Meal, type FoodLogRow } from "@/lib/food";
-import { today, shiftDate, prettyDate } from "@/lib/date";
+import { today, shiftDate, prettyDate, weekdayOf } from "@/lib/date";
+import { SleepCard, type SleepEntry } from "@/components/SleepCard";
+import { MorningWeight } from "@/components/MorningWeight";
 import { MacroRings } from "@/components/MacroRings";
 import { NutrientPanel } from "@/components/NutrientPanel";
 import { EnergyBalance } from "@/components/EnergyBalance";
@@ -33,16 +35,28 @@ export default async function TodayPage({
   // TDEE and, when it's trustworthy, moves the target before it's shown.
   const adjusted = await ensureWeeklyEstimate();
 
-  const [target, rows, body, balance, week, foods] = await Promise.all([
+  const [target, rows, body, balance, week, foods, sleeps, nights, prevKg, planned] = await Promise.all([
     getProfile(),
     entriesFor(date),
-    db.select({ waterMl: bodyLog.waterMl }).from(bodyLog).where(eq(bodyLog.date, date)),
+    db.select({ waterMl: bodyLog.waterMl, weightKg: bodyLog.weightKg }).from(bodyLog).where(eq(bodyLog.date, date)),
     balanceFor(date),
     trainingDaysThisWeek(date),
     searchFoods("", undefined, 1000),
+    db.select().from(sleepLog).where(eq(sleepLog.date, date)).orderBy(desc(sleepLog.kind), asc(sleepLog.createdAt)),  // the night first, then naps
+    // the 7 days up to this one, for the night-sleep average
+    db.select({ date: sleepLog.date, minutes: sleepLog.minutes }).from(sleepLog)
+      .where(and(eq(sleepLog.kind, "night"), gte(sleepLog.date, shiftDate(date, -6)), lte(sleepLog.date, date))),
+    db.select({ kg: bodyLog.weightKg }).from(bodyLog)
+      .where(and(lt(bodyLog.date, date), isNotNull(bodyLog.weightKg))).orderBy(desc(bodyLog.date)).limit(1),
+    db.select().from(planDays).where(eq(planDays.day, weekdayOf(date))),
   ]);
   const totals = sumEntries(rows);
   const water = body[0]?.waterMl ?? 0;
+  const byNight = new Map<string, number>();
+  for (const n of nights) byNight.set(n.date, (byNight.get(n.date) ?? 0) + n.minutes);
+  const weekNightAvg = byNight.size >= 2
+    ? { min: [...byNight.values()].reduce((a, b) => a + b, 0) / byNight.size, n: byNight.size } : null;
+  const plan = planned[0];
 
   const soft = rows.filter(r => r.confidence !== "measured")
                    .reduce((s, r) => s + r.kcal, 0);
@@ -81,7 +95,20 @@ export default async function TodayPage({
         </Link>
       )}
       <NotToday date={date} base="/" />
+      <MorningWeight key={`w-${date}`} date={date} kg={body[0]?.weightKg ?? null} lastKg={prevKg[0]?.kg ?? null} />
       <MacroRings totals={totals} target={target} />
+      {plan && (
+        <div className="flex gap-2 text-[12.5px]">
+          <Link href={`/diet?day=${plan.day}`} className="flex-1 rounded-lg border border-rule bg-surface px-3 py-2 hover:border-accent">
+            <span className="block font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-3">Diet plan</span>
+            Today&rsquo;s meals →
+          </Link>
+          <Link href={`/workout?day=${plan.day}`} className="flex-1 rounded-lg border border-rule bg-surface px-3 py-2 hover:border-accent">
+            <span className="block font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-3">Workout plan</span>
+            {plan.title} →
+          </Link>
+        </div>
+      )}
 
       {adjusted && (
         <Link href="/trends" className="rounded-lg border border-rule border-l-[3px] border-l-accent bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2 hover:border-accent">
@@ -115,7 +142,9 @@ export default async function TodayPage({
       <NutrientPanel totals={totals} targetKcal={target.targetKcal} sex={target.sex}
         restaurantItems={rows.filter(r => r.targetId.startsWith("out-")).length} />
       <EnergyBalance b={balance} week={week} />
-      <WaterCounter date={date} ml={water} />
+      <WaterCounter key={`water-${date}`} date={date} ml={water} />
+      <SleepCard key={`sleep-${date}`} date={date} weekNightAvg={weekNightAvg}
+        entries={sleeps.map((e): SleepEntry => ({ id: e.id, startAt: e.startAt, endAt: e.endAt, minutes: e.minutes, kind: e.kind }))} />
 
       <div className="flex gap-2 pt-1">
         <Link href={`/train?d=${date}`} className="flex-1 rounded-lg border border-rule bg-surface px-3.5 py-2.5 text-[13px] hover:border-accent">

@@ -5,6 +5,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 const NAV = [
   { href: "/", label: "Today", dated: true },
   { href: "/train", label: "Training", dated: true },
+  { href: "/diet", label: "Diet plan" },
+  { href: "/workout", label: "Workout plan" },
   { href: "/body", label: "Weigh-in", dated: true },
   { href: "/trends", label: "Trends" },
   { href: "/history", label: "History" },

@@ -1,4 +1,5 @@
 import "server-only";
+import { TAPE } from "@/lib/tape";
 import { db } from "@/db";
 import { bodyLog, foodLog, profile, tdeeEstimates } from "@/db/schema";
 import { asc, desc, eq, isNotNull, min } from "drizzle-orm";
@@ -17,7 +18,8 @@ export type BodyRow = typeof bodyLog.$inferSelect;
 /** Every day with a weight, waist or neck measurement, oldest first. */
 export async function bodyHistory(): Promise<BodyRow[]> {
   return (await db.select().from(bodyLog).orderBy(asc(bodyLog.date)))
-    .filter(r => r.weightKg != null || r.waistIn != null || r.neckIn != null || r.hipIn != null);
+    .filter(r => r.weightKg != null || r.waistIn != null || r.neckIn != null || r.hipIn != null
+              || TAPE.some(t => r[t.key] != null));
 }
 
 export const weighInsOf = (rows: BodyRow[]): WeighIn[] =>

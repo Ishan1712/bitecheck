@@ -14,6 +14,7 @@
     "db:backup": "tsx scripts/safe-push.ts --backup-only",
     "db:seed": "tsx scripts/seed.ts",
     "db:exercises": "tsx scripts/import-exercises.ts",
+    "db:plan": "tsx scripts/load-plan.ts",
     "db:setup": "tsx scripts/migrate.ts && tsx scripts/seed.ts && tsx scripts/import-exercises.ts",
     "test": "tsx --test src/lib/*.test.ts",
     "verify": "tsx scripts/roundtrip.ts",

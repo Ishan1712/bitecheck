@@ -43,6 +43,27 @@
       "when": 1797873656423,
       "tag": "0005_food_log_parts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798181247500,
+      "tag": "0006_body_tape",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798181396843,
+      "tag": "0007_body_tape_more",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798185498047,
+      "tag": "0008_plan_sleep",
+      "breakpoints": true
     }
   ]
 }
