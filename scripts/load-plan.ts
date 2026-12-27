@@ -12,7 +12,9 @@
  *     "meals": [{ "day": 1, "meal": "breakfast", "targetType": "recipe",
  *                 "targetId": "idli", "grams": 150, "amount": "3 idlis" }],
  *     "lifts": [{ "day": 1, "exerciseId": "Leg_Press", "sets": 4, "repsLo": 10,
- *                 "repsHi": 12, "superset": null, "note": null }] }
+ *                 "repsHi": 12, "superset": null, "note": null,
+ *                 "bandExerciseId": "Squats_-_With_Bands", "bandNote": null }] }
+ * bandExerciseId is the resistance-band version, for home days (optional).
  * Days run 1 (Monday) to 7 (Sunday); meals and lifts keep the file's order. */
 import { readFileSync } from "node:fs";
 import { openDb } from "./db";
@@ -36,7 +38,7 @@ async function main() {
     // Every food and exercise must exist — a typo would show as a blank row.
     const recIds = plan.meals.filter(m => m.targetType === "recipe").map(m => m.targetId);
     const ingIds = plan.meals.filter(m => m.targetType === "ingredient").map(m => m.targetId);
-    const exIds = plan.lifts.map(l => l.exerciseId);
+    const exIds = plan.lifts.flatMap(l => l.bandExerciseId ? [l.exerciseId, l.bandExerciseId] : [l.exerciseId]);
     const have = new Set([
       ...(recIds.length ? await db.select({ id: recipes.id }).from(recipes).where(inArray(recipes.id, recIds)) : []),
       ...(ingIds.length ? await db.select({ id: ingredients.id }).from(ingredients).where(inArray(ingredients.id, ingIds)) : []),

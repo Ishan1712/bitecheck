@@ -318,6 +318,9 @@ export const planLifts = pgTable("plan_lifts", {
   superset:   text("superset"),
   /** Form cue, or what to do instead when the machine is taken. */
   note:       text("note"),
+  /** The resistance-band version of this exercise, for home days. */
+  bandExerciseId: text("band_exercise_id"),
+  bandNote:   text("band_note"),
 }, (t) => [index("plan_lifts_day_idx").on(t.day)]);
 
 /* ────────────────────────────────────────────────────────────────

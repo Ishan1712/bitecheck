@@ -67,6 +67,18 @@ export default async function WorkoutPlanPage({ searchParams }: { searchParams: 
                           {l.last ? `last time ${l.last.date}: ${l.last.sets} sets, top ${l.last.top} kg (${l.last.reps.join(", ")} reps)` : "new — not logged yet"}
                         </p>
                         {l.missing && <p className="text-[11px] text-risk">not in the exercise library</p>}
+                        {l.band && (
+                          <p className="mt-1 flex items-center gap-2 rounded-md bg-surface-2 px-2 py-1 text-[12px] text-ink-2">
+                            {l.band.image
+                              // eslint-disable-next-line @next/next/no-img-element
+                              ? <img src={l.band.image} alt="" width={28} height={28} loading="lazy" className="size-7 shrink-0 rounded object-cover" />
+                              : null}
+                            <span className="min-w-0">
+                              <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-3">Band swap </span>
+                              {l.band.name}{l.band.note && <span className="text-ink-3"> — {l.band.note}</span>}
+                            </span>
+                          </p>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -82,7 +94,7 @@ export default async function WorkoutPlanPage({ searchParams }: { searchParams: 
           )}
           {d.notes && <p className="text-[12.5px] leading-relaxed text-ink-2">{d.notes}</p>}
 
-          {lifts.length > 0 && day === todayDay && <StartPlanWorkout date={t} day={day} label={d.title} />}
+          {lifts.length > 0 && day === todayDay && <StartPlanWorkout date={t} day={day} label={d.title} hasBands={lifts.some(l => l.band)} />}
           {lifts.length > 0 && day !== todayDay && (
             <p className="text-[12px] text-ink-3">The start button shows on the day itself — {WEEKDAYS[day - 1]}.</p>
           )}

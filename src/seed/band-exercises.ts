@@ -103,6 +103,21 @@ const LIST: BandEx[] = [
     steps: ["Anchor the band at chest height to your side and hold the handle at your chest with both hands.",
       "Press it straight out in front and hold for 2 seconds without letting the band turn you.",
       "Bring it back to your chest; do every rep, then face the other way."] },
+  { id: "Band_Leg_Curl", name: "Leg Curl - With Bands", motionFrom: "Lying_Leg_Curls",
+    primary: ["hamstrings"], secondary: ["calves"], mechanic: "isolation", force: "pull",
+    steps: ["Anchor the band low (bottom of a door or a heavy table leg) and loop it round both ankles; lie face down with your knees just past the anchor's slack.",
+      "Curl your heels toward your glutes, keeping the hips pressed to the floor.",
+      "Straighten the legs slowly against the band."] },
+  { id: "Band_Leg_Extension", name: "Leg Extension - With Bands", motionFrom: "Leg_Extensions",
+    primary: ["quadriceps"], secondary: [], mechanic: "isolation", force: "push",
+    steps: ["Sit on a chair or bench, anchor the band low behind you and loop it round one ankle.",
+      "Straighten the knee until the leg is level, squeezing the front of the thigh.",
+      "Lower slowly; do every rep, then switch legs."] },
+  { id: "Band_Split_Squat", name: "Split Squat - With Bands", motionFrom: "Split_Squat_with_Dumbbells",
+    primary: ["quadriceps"], secondary: ["glutes", "hamstrings"], mechanic: "compound", force: "push",
+    steps: ["Stand in a long split stance with the band under your front foot, a handle at each shoulder (rear foot on a bench for the Bulgarian version).",
+      "Lower straight down until the back knee nearly touches the floor, front shin close to vertical.",
+      "Drive up through the front heel; do every rep, then switch legs."] },
 ];
 
 export const BAND_EXERCISES = LIST.map(e => ({

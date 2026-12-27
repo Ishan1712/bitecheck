@@ -33,7 +33,9 @@ type Body =
   | ({ op:"body"; date:string; weightKg?:number|null; waistIn?:number|null; neckIn?:number|null; hipIn?:number|null; notes?:string|null } & Tape)
   | { op:"body-delete"; date:string }
   /** Workout plan page: start that day's session with every planned exercise in it. */
-  | { op:"plan-start"; clientId?:string; date:string; day:number };
+  | { op:"plan-start"; clientId?:string; date:string; day:number;
+      /** Home day: use each exercise's resistance-band version where there is one. */
+      bands?:boolean };
 
 export async function POST(req: Request) {
   let b: Body;
@@ -289,17 +291,20 @@ async function planStart(b: Extract<Body,{op:"plan-start"}>) {
   const [open] = await db.select({ id: workoutSessions.id }).from(workoutSessions)
     .where(and(eq(workoutSessions.date, b.date), eq(workoutSessions.kind, "lifting")));
   const sessionId = open?.id ?? (await session({ op: "session", clientId: b.clientId, date: b.date,
-    kind: "lifting", minutes: d.minutes ?? 45, notes: `Plan: ${d.title}` })).id;
+    kind: "lifting", minutes: d.minutes ?? 45, notes: `Plan: ${d.title}${b.bands ? " (bands)" : ""}` })).id;
 
   let added = 0;
-  for (const l of lifts) {
+  for (const p of lifts) {
+    const l = b.bands && p.bandExerciseId ? { ...p, exerciseId: p.bandExerciseId } : p;
+    const isBand = l !== p;
     const have = await db.select({ id: exerciseLog.id }).from(exerciseLog)
       .where(and(eq(exerciseLog.sessionId, sessionId), eq(exerciseLog.exerciseId, l.exerciseId)));
     if (have.length) continue;
     const last = await lastSetsFor(l.exerciseId, b.date);
     const planned = Array.from({ length: l.sets }, (_, i) => {
       const prev = last?.sets[Math.min(i, last.sets.length - 1)];
-      return prev ? { reps: prev.reps, loadKg: prev.loadKg, bands: parseBands(prev.bands) } : { reps: l.repsLo, loadKg: 0 };
+      return prev ? { reps: prev.reps, loadKg: prev.loadKg, bands: parseBands(prev.bands) }
+        : isBand ? { reps: l.repsLo, loadKg: 0, bands: ["red"] } : { reps: l.repsLo, loadKg: 0 };
     });
     await sets({ op: "sets", sessionId, exerciseId: l.exerciseId, sets: planned });
     added++;

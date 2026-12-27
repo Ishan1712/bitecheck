@@ -37,7 +37,7 @@ export async function dietDay(day: number, logDate: string) {
 
 export async function workoutDay(day: number, date: string) {
   const lifts = await db.select().from(planLifts).where(eq(planLifts.day, day)).orderBy(asc(planLifts.pos));
-  const ids = [...new Set(lifts.map(l => l.exerciseId))];
+  const ids = [...new Set(lifts.flatMap(l => l.bandExerciseId ? [l.exerciseId, l.bandExerciseId] : [l.exerciseId]))];
   const ex = ids.length ? await db.select().from(exercises).where(inArray(exercises.id, ids)) : [];
   const byId = new Map(ex.map(e => [e.id, e]));
   return Promise.all(lifts.map(async l => {
@@ -46,6 +46,8 @@ export async function workoutDay(day: number, date: string) {
     return { ...l, name: e?.name ?? l.exerciseId, missing: !e,
       muscle: (JSON.parse(e?.primaryMuscles ?? "[]") as string[])[0] ?? null,
       image: exerciseImg(e?.imageStart),
+      band: l.bandExerciseId ? { id: l.bandExerciseId, name: byId.get(l.bandExerciseId)?.name ?? l.bandExerciseId,
+        image: exerciseImg(byId.get(l.bandExerciseId)?.imageStart), note: l.bandNote } : null,
       last: last && { date: last.date, top: Math.max(...last.sets.map(s => s.loadKg)), sets: last.sets.length,
         reps: last.sets.map(s => s.reps) } };
   }));
