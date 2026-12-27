@@ -1,0 +1,22 @@
+{
+  "chain": "Zepto Cafe",
+  "region": "India",
+  "retrieved": "2026-12-27",
+  "source_urls": ["https://www.zepto.com/pip/zepto-cafe/35185", "https://www.zepto.com/cn/zepto-cafe/healthy/cid/dfe16918-81b1-49c3-941b-acd557f7c277/scid/ca0e30c7-34a3-4456-a5cc-f441527eab89"],
+  "default_crust": null,
+  "basis_note": "Zepto Cafe product pages print 'Nutrition Information' per serving (the Net Qty). Protein items plus Pintola's dark chocolate muesli. Left out: Dark Chocolate Hazelnut Plant Protein Shake (no nutrition table, only a '26 g protein' claim for the powder); the Wellbeing Whey Protein Masala Chaas, Cold Coffee Whey Protein Shake and Dark Chocolate Whey Protein Isolate Shake pages are delisted (404) as of 2026-12-27.",
+  "items": [
+    {"name": "Protein Hot Chocolate", "size": "250 ml", "basis": "serving", "grams": 250,
+     "kcal": 246.1, "protein": 11.5, "carbs": 39.9, "fat": 5.1,
+     "fiber": null, "sugar": null, "satFat": null, "sodium": null, "veg": true, "category": "beverage",
+     "source": "https://www.zepto.com/pn/protein-hot-chocolate/pvid/871cd797-9a11-4d5d-b44f-aa402782b4da (Protinex, cocoa and milk)"},
+    {"name": "Whey Protein Chocolate Shake", "size": "350 ml", "basis": "serving", "grams": 350,
+     "kcal": 97.3, "protein": 13, "carbs": 7.9, "fat": 1.5,
+     "fiber": null, "sugar": null, "satFat": null, "sodium": null, "veg": true, "category": "beverage",
+     "source": "https://www.zepto.com/pn/whey-protein-chocolate-shake/pvid/d7fa28b0-d2a8-421b-a1d4-445dcd354ca0 — only kcal and protein are published; carbs and fat are ESTIMATED by splitting the remaining 45 kcal about 70/30 (cocoa and sugar vs fat)"},
+    {"name": "Dark Chocolate Muesli - Pintola", "size": "230 g", "basis": "serving", "grams": 230,
+     "kcal": 400.6, "protein": 24.2, "carbs": 52, "fat": 10.9,
+     "fiber": null, "sugar": null, "satFat": null, "sodium": null, "veg": true, "category": "breakfast",
+     "source": "https://www.zepto.com/pn/dark-chocolate-muesli-pintola/pvid/c164b972-6672-4964-8ca9-823a89987ddd (cafe bowl, sold under Healthy)"}
+  ]
+}
