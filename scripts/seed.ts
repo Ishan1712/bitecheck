@@ -22,7 +22,8 @@ function chunks<T>(rows: T[], n = 400): T[][] {
 import { INGREDIENTS } from "../src/seed/ingredients";
 import { RECIPES as HOME_RECIPES } from "../src/seed/recipes";
 import { STREET } from "../src/seed/street";
-const RECIPES = [...HOME_RECIPES, ...STREET];
+import { FISH_RECIPES } from "../src/seed/fish";
+const RECIPES = [...HOME_RECIPES, ...STREET, ...FISH_RECIPES];
 import { PORTIONS, OUTSIDE } from "../src/seed/portions";
 import { BAND_EXERCISES } from "../src/seed/band-exercises";
 import { loadChains } from "../src/seed/chains";
@@ -34,6 +35,9 @@ import { recipePer100, round, macrosOf, NUTRIENTS, type Macros } from "../src/li
 const RENAMES: [string, string, string, Partial<typeof recipes.$inferInsert>?][] = [
   ["chole", "Chole", "Chole, homemade"],
   ["chicken-sukka", "Chicken sukka", "Chicken sukka, boneless"],
+  // Fish fry / curry now come in every fish (src/seed/fish.ts); the originals are pomfret.
+  ["fish-fry", "Fish fry", "Fish fry, Pomfret (tawa)", { notes: "Pomfret, rava-coated, shallow-fried on a tawa. Switch fish or method on the amount sheet." }],
+  ["fish-curry", "Fish curry, Malvani", "Fish curry, Malvani (Pomfret)", { notes: "Pomfret in a Malvani coconut gravy. Switch fish on the amount sheet." }],
   // Bone-in pieces are counted, not weighed.
   ["mutton-sukka", "Mutton sukka", "Mutton sukka, with bone", {
     logAs: "unit",

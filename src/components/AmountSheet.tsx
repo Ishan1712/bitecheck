@@ -6,7 +6,7 @@ import { MeasureArt, tintFor } from "./MeasureArt";
 import { MyCupForm } from "./MyCupForm";
 import type { ResolvedPart } from "@/lib/food";
 import type { PartAmount } from "@/lib/builds";
-import type { VariantOption } from "@/lib/variants";
+import { pickVariant, type VariantOption } from "@/lib/variants";
 
 export type SheetFood = {
   targetType: "ingredient" | "recipe"; targetId: string;
@@ -122,7 +122,26 @@ export function AmountSheet({
           {Math.round(food.per100.kcal)} kcal/100g · {food.per100.protein.toFixed(1)} P
         </p>
 
-        {food.variants && onSwitch && (
+        {food.variants?.[0]?.axes && onSwitch && (() => {
+          const vs = food.variants!, cur = vs.find(v => v.targetId === food.targetId);
+          return vs[0].axes!.map((_, i) => {
+            const values = [...new Set(vs.map(v => v.axes![i]))];
+            return (
+              <div key={i} role="group" aria-label={i === 0 ? "Which one" : "How it's cooked"}
+                className={`mt-2 grid gap-1 rounded-lg border border-rule p-1 ${values.length > 2 ? "grid-cols-4" : "grid-cols-2"}`}>
+                {values.map(val => {
+                  const on = cur?.axes?.[i] === val;
+                  return (
+                    <button key={val} type="button" aria-pressed={on} disabled={busy}
+                      onClick={() => { const v = pickVariant(vs, food.targetId, i, val); if (v && !on) onSwitch(v, { grams: Math.round(effective), qty }); }}
+                      className={`rounded-md py-1.5 text-[12.5px] ${on ? "bg-accent-soft font-medium text-accent-ink" : "text-ink-2"}`}>{val}</button>
+                  );
+                })}
+              </div>
+            );
+          });
+        })()}
+        {food.variants && !food.variants[0]?.axes && onSwitch && (
           <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg border border-rule p-1">
             {food.variants.map(v => {
               const on = v.targetId === food.targetId;

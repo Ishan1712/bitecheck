@@ -345,7 +345,7 @@ export const RECIPES: SeedRecipe[] = [
     items:[{ing:"chicken-curry-cut",g:500},{ing:"curd",g:100,note:"marinade"},{ing:"butter",g:40},{ing:"tomato",g:300},
            {ing:"onion",g:80},{ing:"ginger-garlic",g:15},{ing:"masala-mix",g:10}],
     notes:"No cream. A spoon of cream on top is about 30 kcal more a bowl." },
-  { id:"fish-curry", name:"Fish curry, Malvani", nameMr:"माशाची आमटी", meals:["lunch","dinner"], method:"boil", cookedG:900,
+  { id:"fish-curry", name:"Fish curry, Malvani (Pomfret)", nameMr:"माशाची आमटी", meals:["lunch","dinner"], method:"boil", cookedG:900,
     items:[{ing:"pomfret",g:400},{ing:"coconut-fresh",g:80},{ing:"onion",g:80},{ing:"groundnut-oil",g:15},
            {ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15,note:"Malvani masala, kokum, salt"}] },
   { id:"prawns-masala", name:"Prawns masala", nameMr:"कोळंबी मसाला", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.85,
@@ -510,9 +510,9 @@ export const RECIPES: SeedRecipe[] = [
     items:[{ing:"mutton",g:700},{ing:"onion",g:150},{ing:"tomato",g:120},
            {ing:"groundnut-oil",g:15},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}] },
 
-  { id:"fish-fry", name:"Fish fry", nameMr:"मासे फ्राय", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.82,
+  { id:"fish-fry", name:"Fish fry, Pomfret (tawa)", nameMr:"मासे फ्राय", meals:["lunch","dinner"], method:"pan_fry", yieldFactor:0.82,
     items:[{ing:"pomfret",g:400},{ing:"rava",g:40},{ing:"groundnut-oil",g:20},{ing:"masala-mix",g:8}],
-    notes:"Pomfret or ravas — swap the fish at recipe level. Rava-coated, pan or air fried." },
+    notes:"Pomfret, rava-coated, shallow-fried on a tawa. Switch fish or method on the amount sheet (src/seed/fish.ts)." },
 
   { id:"fried-chicken", name:"Fried chicken, air-fried", meals:["lunch"], method:"air_fry", yieldFactor:0.78,
     items:[{ing:"chicken-curry-cut",g:500},{ing:"besan",g:40},

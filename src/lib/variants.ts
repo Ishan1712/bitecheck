@@ -9,7 +9,12 @@
  *
  * Shared by the server and the sheet. No server-only imports here. */
 
-export type VariantOption = { targetType: "ingredient" | "recipe"; targetId: string; label: string };
+import { FISH, FRY_METHODS, fishFryId, fishCurryId } from "./fish";
+
+/** axes: this option's value on each choice the sheet shows, e.g.
+ *  ["Surmai", "Air-fried"] — one row of buttons per axis. Without axes the
+ *  group is a single row of labels. */
+export type VariantOption = { targetType: "ingredient" | "recipe"; targetId: string; label: string; axes?: string[] };
 
 const GROUPS: VariantOption[][] = [
   [
@@ -20,7 +25,20 @@ const GROUPS: VariantOption[][] = [
     { targetType: "recipe", targetId: "mutton-sukka-boneless", label: "Boneless" },
     { targetType: "recipe", targetId: "mutton-sukka", label: "With bone" },
   ],
+  // Fish fry: which fish × tawa or air fryer.
+  FISH.flatMap(f => FRY_METHODS.map(m => ({ targetType: "recipe" as const, targetId: fishFryId(f.key, m.key),
+    label: `${f.label}, ${m.label}`, axes: [f.label, m.label] }))),
+  // Fish curry: which fish.
+  FISH.map(f => ({ targetType: "recipe" as const, targetId: fishCurryId(f.key), label: f.label, axes: [f.label] })),
 ];
+
+/** Picking `value` on axis `i` from the current option: keep the other axes
+ *  where that combination exists, else take the first option with the value. */
+export function pickVariant(options: VariantOption[], current: string, i: number, value: string): VariantOption | null {
+  const cur = options.find(o => o.targetId === current);
+  const hits = options.filter(o => o.axes?.[i] === value);
+  return hits.find(o => o.axes!.every((v, j) => j === i || v === cur?.axes?.[j])) ?? hits[0] ?? null;
+}
 
 const same = (o: VariantOption, t: string, id: string) => o.targetType === t && o.targetId === id;
 
