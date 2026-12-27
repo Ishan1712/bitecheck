@@ -23,7 +23,8 @@ import { INGREDIENTS } from "../src/seed/ingredients";
 import { RECIPES as HOME_RECIPES } from "../src/seed/recipes";
 import { STREET } from "../src/seed/street";
 import { FISH_RECIPES } from "../src/seed/fish";
-const RECIPES = [...HOME_RECIPES, ...STREET, ...FISH_RECIPES];
+import { CHICKEN_FRY_RECIPES } from "../src/seed/chicken";
+const RECIPES = [...HOME_RECIPES, ...STREET, ...FISH_RECIPES, ...CHICKEN_FRY_RECIPES];
 import { PORTIONS, OUTSIDE } from "../src/seed/portions";
 import { BAND_EXERCISES } from "../src/seed/band-exercises";
 import { loadChains } from "../src/seed/chains";
@@ -38,6 +39,8 @@ const RENAMES: [string, string, string, Partial<typeof recipes.$inferInsert>?][]
   // Fish fry / curry now come in every fish (src/seed/fish.ts); the originals are pomfret.
   ["fish-fry", "Fish fry", "Fish fry, Pomfret (tawa)", { notes: "Pomfret, rava-coated, shallow-fried on a tawa. Switch fish or method on the amount sheet." }],
   ["fish-curry", "Fish curry, Malvani", "Fish curry, Malvani (Pomfret)", { notes: "Pomfret in a Malvani coconut gravy. Switch fish on the amount sheet." }],
+  // Chicken fry now comes per cut and method (src/seed/chicken.ts); the original is boneless, air-fried.
+  ["fried-chicken", "Fried chicken, air-fried", "Chicken fry, Boneless (air-fried)", { notes: "Boneless chicken, besan-coated, air-fried. Switch cut or method on the amount sheet." }],
   // Bone-in pieces are counted, not weighed.
   ["mutton-sukka", "Mutton sukka", "Mutton sukka, with bone", {
     logAs: "unit",

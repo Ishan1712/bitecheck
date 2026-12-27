@@ -9,7 +9,7 @@
  *
  * Shared by the server and the sheet. No server-only imports here. */
 
-import { FISH, FRY_METHODS, fishFryId, fishCurryId } from "./fish";
+import { FISH, FRY_METHODS, fishFryId, fishCurryId, CHICKEN_CUTS, chickenFryId } from "./fish";
 
 /** axes: this option's value on each choice the sheet shows, e.g.
  *  ["Surmai", "Air-fried"] — one row of buttons per axis. Without axes the
@@ -30,6 +30,9 @@ const GROUPS: VariantOption[][] = [
     label: `${f.label}, ${m.label}`, axes: [f.label, m.label] }))),
   // Fish curry: which fish.
   FISH.map(f => ({ targetType: "recipe" as const, targetId: fishCurryId(f.key), label: f.label, axes: [f.label] })),
+  // Chicken fry: which cut × tawa or air fryer.
+  CHICKEN_CUTS.flatMap(c => FRY_METHODS.map(m => ({ targetType: "recipe" as const, targetId: chickenFryId(c.key, m.key),
+    label: `${c.label}, ${m.label}`, axes: [c.label, m.label] }))),
 ];
 
 /** Picking `value` on axis `i` from the current option: keep the other axes

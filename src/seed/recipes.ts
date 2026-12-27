@@ -514,7 +514,7 @@ export const RECIPES: SeedRecipe[] = [
     items:[{ing:"pomfret",g:400},{ing:"rava",g:40},{ing:"groundnut-oil",g:20},{ing:"masala-mix",g:8}],
     notes:"Pomfret, rava-coated, shallow-fried on a tawa. Switch fish or method on the amount sheet (src/seed/fish.ts)." },
 
-  { id:"fried-chicken", name:"Fried chicken, air-fried", meals:["lunch"], method:"air_fry", yieldFactor:0.78,
+  { id:"fried-chicken", name:"Chicken fry, Boneless (air-fried)", meals:["lunch"], method:"air_fry", yieldFactor:0.78,
     items:[{ing:"chicken-curry-cut",g:500},{ing:"besan",g:40},
            {ing:"groundnut-oil",g:14,note:"air-fried batch — direct observation, NOT scaled"},{ing:"masala-mix",g:8}] },
 

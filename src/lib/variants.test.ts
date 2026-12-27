@@ -30,3 +30,22 @@ test("fish fry switches fish and method independently", () => {
 test("fish curry switches fish", () => {
   assert.equal(variantsFor("recipe", "fish-curry-rohu")!.length, 11);
 });
+
+test("chicken fry switches cut and method independently", () => {
+  const g = variantsFor("recipe", "fried-chicken")!;
+  assert.equal(g.length, 6);
+  assert.equal(pickVariant(g, "fried-chicken", 1, "Tawa")!.targetId, "chicken-fry-boneless-tawa");
+  assert.equal(pickVariant(g, "chicken-fry-boneless-tawa", 0, "Breast")!.targetId, "chicken-fry-breast-tawa");
+  assert.equal(pickVariant(g, "chicken-fry-breast-tawa", 0, "With bone")!.targetId, "chicken-fry-bone-tawa");
+  assert.equal(pickVariant(g, "chicken-fry-bone-tawa", 1, "Air-fried")!.targetId, "chicken-fry-bone-air");
+  assert.ok(!areVariants("recipe", "fried-chicken", "fish-fry"));
+});
+
+import { CHICKEN_FRY_RECIPES } from "../seed/chicken";
+import { FISH_RECIPES } from "../seed/fish";
+
+test("every fish and chicken fry version is a seeded recipe", () => {
+  const ids = new Set([...RECIPES, ...FISH_RECIPES, ...CHICKEN_FRY_RECIPES].map(r => r.id));
+  for (const id of ["fish-fry", "fish-curry", "fried-chicken"])
+    for (const v of variantsFor("recipe", id)!) assert.ok(ids.has(v.targetId), v.targetId);
+});

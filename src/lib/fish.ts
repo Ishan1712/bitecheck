@@ -29,3 +29,15 @@ export const FRY_METHODS: { key: FryMethod; label: string }[] = [
 export const fishFryId = (f: FishKey, m: FryMethod) =>
   f === "pomfret" && m === "tawa" ? "fish-fry" : `fish-fry-${f}${m === "air" ? "-air" : ""}`;
 export const fishCurryId = (f: FishKey) => f === "pomfret" ? "fish-curry" : `fish-curry-${f}`;
+
+/* Chicken fry: which cut × tawa or air fryer. The original "fried-chicken"
+ * recipe (boneless, air-fried) keeps its id. */
+export type ChickenCut = "boneless" | "breast" | "bone";
+export const CHICKEN_CUTS: { key: ChickenCut; ing: string; label: string; fryYield: number }[] = [
+  { key: "boneless", ing: "chicken-curry-cut",      label: "Boneless",  fryYield: 0.78 },
+  { key: "breast",   ing: "chicken-breast",         label: "Breast",    fryYield: 0.78 },
+  // The bone (~28% of the raw weight) doesn't lose water: 0.28 + 0.72 × 0.78.
+  { key: "bone",     ing: "chicken-curry-cut-bone", label: "With bone", fryYield: 0.84 },
+];
+export const chickenFryId = (c: ChickenCut, m: FryMethod) =>
+  c === "boneless" && m === "air" ? "fried-chicken" : `chicken-fry-${c}-${m}`;
