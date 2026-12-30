@@ -5,6 +5,8 @@
  * errorBand is what the standard costs when the item sits at the edge of its
  * plausible size range. Whey scoop is exact; peanut butter is the weakest. */
 
+import { FRUIT_PORTIONS } from "./fruits";
+
 export type SeedPortion = {
   id: string; targetType: "ingredient"|"recipe"; targetId: string;
   label: string; grams: number; isDefault?: boolean; errorBand?: number;
@@ -122,6 +124,7 @@ export const PORTIONS: SeedPortion[] = [
   /* household fallbacks — for when you can't weigh. Flagged `guess` at log time. */
   { id:"p-katori",     targetType:"ingredient", targetId:"__generic",     label:"1 katori",     grams:145, errorBand:40 },
   { id:"p-vati-rice",  targetType:"ingredient", targetId:"__generic",     label:"1 vati rice",  grams:120, errorBand:35 },
+  ...FRUIT_PORTIONS,
 ];
 
 /* Restaurant & outside food — `guess` recipes, deliberately over-estimated

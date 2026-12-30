@@ -41,6 +41,8 @@ const RENAMES: [string, string, string, Partial<typeof recipes.$inferInsert>?][]
   ["fish-curry", "Fish curry, Malvani", "Fish curry, Malvani (Pomfret)", { notes: "Pomfret in a Malvani coconut gravy. Switch fish on the amount sheet." }],
   // Chicken fry now comes per cut and method (src/seed/chicken.ts); the original is boneless, air-fried.
   ["fried-chicken", "Fried chicken, air-fried", "Chicken fry, Boneless (air-fried)", { notes: "Boneless chicken, besan-coated, air-fried. Switch cut or method on the amount sheet." }],
+  // Boiled eggs now switch between whole eggs and egg whites.
+  ["eggs-boiled", "Boiled eggs", "Boiled eggs, whole", { notes: "Whole eggs, boiled. Switch to egg whites on the amount sheet." }],
   // Bone-in pieces are counted, not weighed.
   ["mutton-sukka", "Mutton sukka", "Mutton sukka, with bone", {
     logAs: "unit",

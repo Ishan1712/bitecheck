@@ -30,6 +30,20 @@ const GROUPS: VariantOption[][] = [
     label: `${f.label}, ${m.label}`, axes: [f.label, m.label] }))),
   // Fish curry: which fish.
   FISH.map(f => ({ targetType: "recipe" as const, targetId: fishCurryId(f.key), label: f.label, axes: [f.label] })),
+  // Boiled eggs: whole or whites only.
+  [
+    { targetType: "recipe", targetId: "eggs-boiled", label: "Whole egg" },
+    { targetType: "recipe", targetId: "eggs-boiled-white", label: "Egg white" },
+  ],
+  // Oats with milk: which oats.
+  [
+    { targetType: "recipe", targetId: "oats-milk", label: "Pintola rolled" },
+    { targetType: "recipe", targetId: "oats-hp-milk", label: "Pintola HP choc" },
+    { targetType: "recipe", targetId: "oats-yogabar-dark-chocolate-milk", label: "Yogabar Dark Choc" },
+    { targetType: "recipe", targetId: "oats-yogabar-filter-kaapi-milk", label: "Yogabar Filter Kaapi" },
+    { targetType: "recipe", targetId: "oats-yogabar-fruit-nut-milk", label: "Yogabar Fruit & Nut" },
+    { targetType: "recipe", targetId: "oats-yogabar-kesar-pista-kulfi-milk", label: "Yogabar Kesar Pista" },
+  ],
   // Chicken fry: which cut × tawa or air fryer.
   CHICKEN_CUTS.flatMap(c => FRY_METHODS.map(m => ({ targetType: "recipe" as const, targetId: chickenFryId(c.key, m.key),
     label: `${c.label}, ${m.label}`, axes: [c.label, m.label] }))),

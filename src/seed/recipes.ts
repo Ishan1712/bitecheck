@@ -105,6 +105,10 @@ export const RECIPES: SeedRecipe[] = [
   { id:"eggs-boiled", name:"Boiled eggs", meals:["breakfast","snack"], method:"boil",
     logAs:"unit", pieces:2, pieceLabel:"1 egg", yieldFactor:1.0, confidence:"measured",
     items:[{ing:"egg",g:100}] },
+  { id:"eggs-boiled-white", name:"Boiled egg whites", meals:["breakfast","snack"], method:"boil",
+    logAs:"unit", pieces:1, pieceLabel:"1 egg white", yieldFactor:1.0, confidence:"measured",
+    items:[{ing:"egg-white",g:33,note:"1 large egg white"}],
+    notes:"Yolk taken out. ~17 kcal and 3.6 g protein a white. Switch to whole eggs on the amount sheet." },
 
   /* ── breads & staples ──────────────────────────────────────── */
   { id:"chapati", name:"Chapati", nameMr:"चपाती", meals:["lunch","dinner"], method:"tawa",
@@ -389,6 +393,22 @@ export const RECIPES: SeedRecipe[] = [
     logAs:"unit", pieces:1, pieceLabel:"1 bowl (40 g oats + 200 ml milk)", cookedG:230,
     items:[{ing:"oats-pintola",g:40,note:"1 serving"},{ing:"toned-milk",g:206,note:"200 ml"}],
     notes:"Plain Pintola rolled oats, no sugar. Sugar or honey on top: log it separately." },
+  { id:"oats-yogabar-kesar-pista-kulfi-milk", name:"Yogabar High Protein Oats, Kesar Pista Kulfi, with milk", meals:["breakfast","snack"], method:"boil",
+    logAs:"unit", pieces:1, pieceLabel:"1 bowl (50 g oats + 200 ml milk)", cookedG:240,
+    items:[{ing:"yogabar-protein-oats-kesar-pista-kulfi",g:50,note:"1 serving (pack label)"},{ing:"toned-milk",g:206,note:"200 ml"}],
+    notes:"Cooked in 200 ml toned milk, nothing added (the oats are already flavoured). ~19 g protein a bowl: 13 from the oats, 6 from the milk. Different amount? Log the oats and the milk separately." },
+  { id:"oats-yogabar-fruit-nut-milk", name:"Yogabar High Protein Oats, Fruit & Nut, with milk", meals:["breakfast","snack"], method:"boil",
+    logAs:"unit", pieces:1, pieceLabel:"1 bowl (50 g oats + 200 ml milk)", cookedG:240,
+    items:[{ing:"yogabar-protein-oats-fruit-nut",g:50,note:"1 serving (pack label)"},{ing:"toned-milk",g:206,note:"200 ml"}],
+    notes:"Cooked in 200 ml toned milk, nothing added (the oats are already flavoured). ~19 g protein a bowl: 13 from the oats, 6 from the milk. Different amount? Log the oats and the milk separately." },
+  { id:"oats-yogabar-filter-kaapi-milk", name:"Yogabar High Protein Oats, Filter Kaapi, with milk", meals:["breakfast","snack"], method:"boil",
+    logAs:"unit", pieces:1, pieceLabel:"1 bowl (50 g oats + 200 ml milk)", cookedG:240,
+    items:[{ing:"yogabar-protein-oats-filter-kaapi",g:50,note:"1 serving (pack label)"},{ing:"toned-milk",g:206,note:"200 ml"}],
+    notes:"Cooked in 200 ml toned milk, nothing added (the oats are already flavoured). ~19 g protein a bowl: 13 from the oats, 6 from the milk. Different amount? Log the oats and the milk separately." },
+  { id:"oats-yogabar-dark-chocolate-milk", name:"Yogabar High Protein Oats, Dark Chocolate, with milk", meals:["breakfast","snack"], method:"boil",
+    logAs:"unit", pieces:1, pieceLabel:"1 bowl (50 g oats + 200 ml milk)", cookedG:240,
+    items:[{ing:"yogabar-protein-oats-dark-chocolate",g:50,note:"1 serving (pack label)"},{ing:"toned-milk",g:206,note:"200 ml"}],
+    notes:"Cooked in 200 ml toned milk, nothing added (the oats are already flavoured). ~19 g protein a bowl: 13 from the oats, 6 from the milk. Different amount? Log the oats and the milk separately." },
 
   /* ── fried rice — with or without chicken ─────────────────── */
   { id:"chicken-fried-rice", name:"Chicken fried rice, homemade", meals:["lunch","dinner"], method:"pan_fry", cookedG:1050,

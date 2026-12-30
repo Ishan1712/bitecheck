@@ -3,6 +3,8 @@
  * These are the strongest numbers in the system (~±3%). All the real
  * uncertainty lives one layer up, in the recipes.  */
 
+import { FRUITS } from "./fruits";
+
 export type SeedIngredient = {
   id: string; name: string; nameMr?: string;
   group: "staple"|"dal"|"vegetable"|"protein"|"fish"|"dairy"|"fat"|"fruit"|"packaged"|"spice";
@@ -148,6 +150,7 @@ export const INGREDIENTS: SeedIngredient[] = [
   { id:"chicken-curry-cut-bone", name:"Chicken curry-cut, with bone", group:"protein", source:"estimate", kcal:85.7, protein:15.4, carbs:0, fat:2.2, fiber:0, sugar:0, satFat:0.6, sodium:55, potassium:165, calcium:9, iron:0.6, notes:"Skinless curry-cut pieces weighed raw WITH the bone. USDA FDC 171052 (meat only) × 0.72 edible: bone is ~28% of a curry cut (leg pieces ~25%, wings and back more) — estimate." },
   { id:"mutton-boneless", name:"Mutton, boneless", group:"protein", source:"ifct", kcal:161.5, protein:20.9, carbs:0, fat:8.6, fiber:0, sugar:0, satFat:4.0, sodium:45, potassium:335, calcium:6, iron:1.7, notes:"Goat meat without bone. IFCT 2017 goat mean — the same figures as the bone-in row, before its × 0.65 edible factor." },
   { id:"egg",           name:"Egg, whole", group:"protein", source:"usda", kcal:143, protein:12.6, carbs:0.7, fat:9.5, fiber:0, sugar:0.4, satFat:3.1, sodium:142, potassium:138, calcium:56, iron:1.8, notes:"USDA FDC 171287 Egg, whole, raw, fresh" },
+  { id:"egg-white",     name:"Egg white", group:"protein", source:"usda", kcal:52, protein:10.9, carbs:0.7, fat:0.2, fiber:0, sugar:0.7, satFat:0, sodium:166, potassium:163, calcium:7, iron:0.08, notes:"USDA FDC 172183 Egg, white, raw, fresh. Boiling changes nothing worth counting. 1 large egg white = 33 g." },
   { id:"paneer",        name:"Paneer, packet", group:"protein", source:"label", kcal:314, protein:20, carbs:4.5, fat:25, fiber:0, sugar:4.5, satFat:15, sodium:22, potassium:64, calcium:480, iron:0.9, notes:"label: Amul Malai Paneer (EAN 8901262180016 / 8901262180030) + IFCT 2017 L003 for K, Fe; not published: fiber" },
   { id:"soya-chunks",   name:"Soya chunks, dry", group:"protein", source:"label", kcal:354, protein:53.2, carbs:33.5, fat:0.8, fiber:13.3, sugar:7.2, satFat:0.2, sodium:8, potassium:2384, calcium:400, iron:18, notes:"label: Nutrela Soya Mini Chunks, Indian pack (EAN 8906032018919); fibre/Ca/Fe from Nutrela export label; K fro" },
   { id:"peanut-roasted",name:"Peanut, roasted (dana kut)", nameMr:"दाणे कूट", group:"protein", source:"usda", kcal:587, protein:24.4, carbs:12.9, fat:49.7, fiber:8.4, sugar:4.9, satFat:7.7, sodium:6, potassium:634, calcium:58, iron:1.6, notes:"USDA FDC 173806 Peanuts, all types, dry-roasted, without salt" },
@@ -213,4 +216,5 @@ export const INGREDIENTS: SeedIngredient[] = [
   { id:"ice-cream",     name:"Ice cream, vanilla", group:"packaged", source:"usda", kcal:207, protein:3.5, carbs:22.9, fat:11, fiber:0.7, sugar:21.2, satFat:6.8, sodium:80, potassium:199, calcium:128, iron:0.1, notes:"USDA FoodData Central: Ice creams, vanilla. Indian 'frozen dessert' brands (vegetable fat) are similar in calories." },
   { id:"ketchup",       name:"Tomato ketchup", group:"packaged", source:"usda", kcal:101, protein:1, carbs:27.1, fat:0.1, fiber:0.3, sugar:21.3, satFat:0, sodium:907, potassium:281, calcium:15, iron:0.4, notes:"USDA FoodData Central: Catsup" },
   { id:"schezwan",      name:"Schezwan chutney", group:"packaged", source:"estimate", kcal:190, protein:2, carbs:12, fat:15, fiber:2, sugar:8, satFat:2, sodium:2200, potassium:200, calcium:20, iron:1, notes:"Estimate: red chilli, garlic, oil, sugar, salt, as in bottled schezwan chutneys. Brands range ~150–250 kcal." },
+  ...FRUITS,
 ];
