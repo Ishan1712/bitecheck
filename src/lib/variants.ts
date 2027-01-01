@@ -1,5 +1,5 @@
 /* Dishes that come in versions you switch between on the amount sheet:
- * chicken or mutton sukka, boneless or with the bone in.
+ * chicken or mutton sukka (boneless or with bone, whole dish or just the pieces), fish, chicken fry, eggs, oats.
  *
  * Each version is its own recipe with its own per-100 g profile. With the
  * bone in, part of what's on the plate is bone you don't eat, so 100 g of the
@@ -17,14 +17,16 @@ import { FISH, FRY_METHODS, fishFryId, fishCurryId, CHICKEN_CUTS, chickenFryId }
 export type VariantOption = { targetType: "ingredient" | "recipe"; targetId: string; label: string; axes?: string[] };
 
 const GROUPS: VariantOption[][] = [
-  [
-    { targetType: "recipe", targetId: "chicken-sukka", label: "Boneless" },
-    { targetType: "recipe", targetId: "chicken-sukka-bone", label: "With bone" },
-  ],
-  [
-    { targetType: "recipe", targetId: "mutton-sukka-boneless", label: "Boneless" },
-    { targetType: "recipe", targetId: "mutton-sukka", label: "With bone" },
-  ],
+  // Sukka: boneless or with bone × the whole dish or just the pieces (half the masala left).
+  ...(["chicken", "mutton"] as const).map(meat => {
+    const id = (bone: boolean, pieces: boolean) =>
+      (meat === "chicken" ? (bone ? "chicken-sukka-bone" : "chicken-sukka") : (bone ? "mutton-sukka" : "mutton-sukka-boneless"))
+      + (pieces ? "-pieces" : "");
+    return [false, true].flatMap(bone => [false, true].map(pieces => {
+      const axes = [bone ? "With bone" : "Boneless", pieces ? "Pieces, half masala" : "Whole dish"];
+      return { targetType: "recipe" as const, targetId: id(bone, pieces), label: axes.join(", "), axes };
+    }));
+  }),
   // Fish fry: which fish × tawa or air fryer.
   FISH.flatMap(f => FRY_METHODS.map(m => ({ targetType: "recipe" as const, targetId: fishFryId(f.key, m.key),
     label: `${f.label}, ${m.label}`, axes: [f.label, m.label] }))),

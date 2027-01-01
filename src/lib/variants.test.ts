@@ -1,10 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { variantsFor, areVariants } from "./variants";
+import { variantsFor, areVariants, pickVariant } from "./variants";
 import { RECIPES } from "../seed/recipes";
 
 test("each sukka switches between its boneless and with-bone versions", () => {
-  assert.deepEqual(variantsFor("recipe", "chicken-sukka")?.map(v => v.label), ["Boneless", "With bone"]);
+  assert.deepEqual(variantsFor("recipe", "chicken-sukka")?.map(v => v.label),
+    ["Boneless, Whole dish", "Boneless, Pieces, half masala", "With bone, Whole dish", "With bone, Pieces, half masala"]);
+  const g = variantsFor("recipe", "mutton-sukka")!;
+  assert.equal(pickVariant(g, "mutton-sukka", 1, "Pieces, half masala")!.targetId, "mutton-sukka-pieces");
+  assert.equal(pickVariant(g, "mutton-sukka-pieces", 0, "Boneless")!.targetId, "mutton-sukka-boneless-pieces");
   assert.ok(areVariants("recipe", "mutton-sukka", "mutton-sukka-boneless"));
   assert.ok(!areVariants("recipe", "chicken-sukka", "mutton-sukka"), "never chicken into mutton");
   assert.equal(variantsFor("recipe", "chicken-bhaji"), null);
@@ -12,11 +16,11 @@ test("each sukka switches between its boneless and with-bone versions", () => {
 
 test("every version is a recipe in the seed", () => {
   const ids = new Set(RECIPES.map(r => r.id));
-  for (const id of ["chicken-sukka", "chicken-sukka-bone", "mutton-sukka", "mutton-sukka-boneless"])
+  for (const id of ["chicken-sukka", "chicken-sukka-bone", "mutton-sukka", "mutton-sukka-boneless",
+                    "chicken-sukka-pieces", "chicken-sukka-bone-pieces", "mutton-sukka-pieces", "mutton-sukka-boneless-pieces"])
     assert.ok(ids.has(id), id);
 });
 
-import { pickVariant } from "./variants";
 
 test("fish fry switches fish and method independently", () => {
   const g = variantsFor("recipe", "fish-fry")!;

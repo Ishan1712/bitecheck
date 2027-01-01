@@ -526,6 +526,28 @@ export const RECIPES: SeedRecipe[] = [
            {ing:"groundnut-oil",g:15},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}],
     notes:"Boneless goat, same masala as the bone-in pot. Without bones to hold weight, the pot cooks down further (0.68 against 0.75)." },
 
+  /* ── sukka, pieces only: Ishan eats the pieces and leaves about half the masala
+     (answered 2027-01-01), and logs the weight of the PIECES. So each recipe is the
+     meat plus half the pot's masala, divided by the cooked weight of the meat alone. */
+  { id:"chicken-sukka-pieces", name:"Chicken sukka, boneless (pieces, half masala)", nameMr:"चिकन सुक्का", meals:["lunch","dinner"], method:"pan_fry", cookedG:525,
+    items:[{ing:"chicken-breast",g:700,note:"boneless, mainly breast; cooks to ~525 g (0.75)"},{ing:"onion",g:60,note:"half the masala"},{ing:"coconut-fresh",g:30,note:"half the masala"},
+           {ing:"groundnut-oil",g:6.3,note:"half the masala"},{ing:"ginger-garlic",g:5},{ing:"masala-mix",g:7.5}],
+    notes:"Weigh the pieces you eat. Counts the chicken plus the half of the masala that comes with it; the masala left in the pan isn't counted." },
+  { id:"chicken-sukka-bone-pieces", name:"Chicken sukka, with bone (pieces, half masala)", nameMr:"चिकन सुक्का", meals:["lunch","dinner"], method:"pan_fry", cookedG:574,
+    logAs:"unit", pieces:12, pieceLabel:"1 piece with bone",
+    items:[{ing:"chicken-curry-cut-bone",g:700,note:"≈ 500 g meat + 200 g bone; cooks to ~574 g (bone keeps its weight)"},{ing:"onion",g:60,note:"half the masala"},{ing:"coconut-fresh",g:30,note:"half the masala"},
+           {ing:"groundnut-oil",g:5,note:"half the masala"},{ing:"ginger-garlic",g:5},{ing:"masala-mix",g:7.5}],
+    notes:"Weigh or count the pieces WITH their bones. Counts the meat plus the half of the masala that comes with it." },
+  { id:"mutton-sukka-pieces", name:"Mutton sukka, with bone (pieces, half masala)", meals:["dinner"], method:"pressure_cook", cookedG:524,
+    logAs:"unit", pieces:16, pieceLabel:"1 piece with bone",
+    items:[{ing:"mutton",g:700,note:"curry-cut on the bone; meat cooks to ~0.65, bone keeps its weight → ~524 g"},{ing:"onion",g:60,note:"half the masala"},{ing:"coconut-fresh",g:30,note:"half the masala"},
+           {ing:"groundnut-oil",g:7.5,note:"half the masala"},{ing:"ginger-garlic",g:5},{ing:"masala-mix",g:7.5}],
+    notes:"Weigh or count the pieces WITH their bones. Counts the meat plus the half of the masala that comes with it." },
+  { id:"mutton-sukka-boneless-pieces", name:"Mutton sukka, boneless (pieces, half masala)", meals:["dinner"], method:"pressure_cook", cookedG:325,
+    items:[{ing:"mutton-boneless",g:500,note:"cooks to ~325 g (0.65)"},{ing:"onion",g:60,note:"half the masala"},{ing:"coconut-fresh",g:30,note:"half the masala"},
+           {ing:"groundnut-oil",g:7.5,note:"half the masala"},{ing:"ginger-garlic",g:5},{ing:"masala-mix",g:7.5}],
+    notes:"Weigh the pieces you eat. Counts the meat plus the half of the masala that comes with it." },
+
   { id:"mutton-bhaji", name:"Mutton bhaji", meals:["dinner"], method:"pressure_cook", yieldFactor:0.92,
     items:[{ing:"mutton",g:700},{ing:"onion",g:150},{ing:"tomato",g:120},
            {ing:"groundnut-oil",g:15},{ing:"ginger-garlic",g:10},{ing:"masala-mix",g:15}] },
