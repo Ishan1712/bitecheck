@@ -100,7 +100,8 @@ export default async function WorkoutPlanPage({ searchParams }: { searchParams: 
           )}
 
           <ul className="flex flex-col gap-1 text-[12px] leading-relaxed text-ink-3">
-            <li>Warm up 5 min, then 1–2 light sets of the first exercise only.</li>
+            <li>Warm up 5 min, then 1–2 light sets of the first exercise only. Don&apos;t log warm-up sets — only working sets count, and they set the &ldquo;last time&rdquo; numbers.</li>
+            <li>Use the same weight for every working set of an exercise.</li>
             <li>Rest ~2 min on the first lift, 60–90 s on the rest. Stop each set 1–2 reps before failure.</li>
             <li>When every set reaches the top of the range, go up next time (next dumbbell, or 2.5–5 kg on machines).</li>
             <li>Short on time? Drop the last exercise, never the first.</li>
