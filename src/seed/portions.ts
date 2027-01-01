@@ -109,6 +109,19 @@ export const PORTIONS: SeedPortion[] = [
   { id:"p-amul-protein-lassi", targetType:"ingredient", targetId:"amul-protein-lassi", label:"1 pack (200 ml)", grams:208, isDefault:true, errorBand:0 },
   { id:"p-amul-protein-lassi-rose", targetType:"ingredient", targetId:"amul-protein-lassi-rose", label:"1 pack (200 ml)", grams:208, isDefault:true, errorBand:0 },
   { id:"p-amul-protein-buttermilk", targetType:"ingredient", targetId:"amul-protein-buttermilk", label:"1 pack (200 ml)", grams:208, isDefault:true, errorBand:0 },
+  /* pre-gym and 5 PM snacks (2027-01-01) */
+  { id:"p-amul-high-protein-milk", targetType:"ingredient", targetId:"amul-high-protein-milk", label:"1 pack (250 ml)", grams:260, isDefault:true, errorBand:0 },
+  { id:"p-epigamia-turbo-shake-chocolate", targetType:"ingredient", targetId:"epigamia-turbo-shake-chocolate", label:"1 bottle (250 ml)", grams:260, isDefault:true, errorBand:0 },
+  { id:"p-epigamia-turbo-shake-vanilla-caramel", targetType:"ingredient", targetId:"epigamia-turbo-shake-vanilla-caramel", label:"1 bottle (250 ml)", grams:260, isDefault:true, errorBand:0 },
+  { id:"p-epigamia-turbo-shake-cookies-cream", targetType:"ingredient", targetId:"epigamia-turbo-shake-cookies-cream", label:"1 bottle (250 ml)", grams:260, isDefault:true, errorBand:0 },
+  { id:"p-epigamia-turbo-shake-coffee", targetType:"ingredient", targetId:"epigamia-turbo-shake-coffee", label:"1 bottle (250 ml)", grams:260, isDefault:true, errorBand:0 },
+  { id:"p-pintola-rice-cake-salted-1", targetType:"ingredient", targetId:"pintola-rice-cake-salted", label:"1 cake (8 g)", grams:8, isDefault:true, errorBand:10 },
+  { id:"p-pintola-rice-cake-salted-3", targetType:"ingredient", targetId:"pintola-rice-cake-salted", label:"3 cakes (24 g)", grams:24, isDefault:false, errorBand:10 },
+  { id:"p-pintola-rice-cake-multigrain-1", targetType:"ingredient", targetId:"pintola-rice-cake-multigrain", label:"1 cake (8 g)", grams:8, isDefault:true, errorBand:10 },
+  { id:"p-pintola-rice-cake-multigrain-3", targetType:"ingredient", targetId:"pintola-rice-cake-multigrain", label:"3 cakes (24 g)", grams:24, isDefault:false, errorBand:10 },
+  { id:"p-makhana-plain-handful", targetType:"ingredient", targetId:"makhana-plain", label:"1 handful (10 g)", grams:10, isDefault:false, errorBand:25 },
+  { id:"p-makhana-plain-bowl", targetType:"ingredient", targetId:"makhana-plain", label:"1 small bowl (20 g)", grams:20, isDefault:false, errorBand:25 },
+  { id:"p-makhana-plain-30", targetType:"ingredient", targetId:"makhana-plain", label:"1 big bowl (30 g)", grams:30, isDefault:true, errorBand:25 },
   { id:"p-curd-katori",targetType:"ingredient", targetId:"curd",          label:"1 katori (150 ml)", grams:156, errorBand:25 },
   /* Aloo paratha sizes — medium is the recipe's own (p-paratha-aloo, 117 g).
      Same thickness, so weight follows the area: 15 / 18 / 22 cm across. */

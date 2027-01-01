@@ -7,6 +7,7 @@ const NAV = [
   { href: "/train", label: "Training", dated: true },
   { href: "/diet", label: "Diet plan" },
   { href: "/workout", label: "Workout plan" },
+  { href: "/snacks", label: "Snacks" },
   { href: "/body", label: "Weigh-in", dated: true },
   { href: "/trends", label: "Trends" },
   { href: "/history", label: "History" },
